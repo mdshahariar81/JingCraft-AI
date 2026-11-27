@@ -1,197 +1,126 @@
-import { motion } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import { useRef } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 
 const collections = [
   {
-    id: '01',
-    name: 'Blue & White Porcelain',
-    period: 'MING & QING DYNASTIES',
+    title: 'Blue & White Porcelain',
     description:
-      'The timeless elegance of cobalt blue painting on luminous white porcelain.',
+      'Discover the timeless beauty of cobalt blue patterns painted on fine white porcelain.',
     image: '/images/museum/blue-white.jpg',
-    accent: 'Cobalt Heritage',
   },
   {
-    id: '02',
-    name: 'Song Dynasty Celadon',
-    period: 'SONG DYNASTY · 960–1279',
+    title: 'Tang Sancai',
     description:
-      'Subtle jade-like glazes reflecting harmony, simplicity and natural beauty.',
-    image: '/images/museum/song-celadon.jpg',
-    accent: 'Quiet Elegance',
-  },
-  {
-    id: '03',
-    name: 'Tang Dynasty Sancai',
-    period: 'TANG DYNASTY · 618–907',
-    description:
-      'A vibrant world of three-colour glaze, artistic expression and cultural exchange.',
+      'Explore the vibrant glazed ceramics that reflect the artistic spirit of the Tang dynasty.',
     image: '/images/museum/tang-sancai.jpg',
-    accent: 'Golden Age',
   },
   {
-    id: '04',
-    name: 'Famille Rose',
-    period: 'QING DYNASTY · 18TH CENTURY',
+    title: 'Famille Rose',
     description:
-      'Delicate pink enamels, intricate floral motifs and refined imperial artistry.',
+      'Experience delicate enamel colors, intricate decoration and refined porcelain artistry.',
     image: '/images/museum/famille-rose.jpg',
-    accent: 'Imperial Art',
   },
 ]
 
 export default function CuratedCollections() {
+  const carouselRef = useRef<HTMLDivElement>(null)
+
+  const scroll = (direction: 'left' | 'right') => {
+    carouselRef.current?.scrollBy({
+      left: direction === 'right' ? 400 : -400,
+      behavior: 'smooth',
+    })
+  }
+
   return (
     <section
       id="curated-collections"
-      className="relative overflow-hidden bg-[#0B1F33] px-5 py-20 text-[#F5F2E9] sm:px-10 sm:py-28 lg:px-16 lg:py-32"
+      className="bg-[#0B1F33] py-24 sm:py-28"
     >
-      {/* Background atmosphere */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(45,88,120,0.18),transparent_60%)]" />
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
 
-      {/* Decorative line */}
-      <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[80%] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#D9A441]/30 to-transparent" />
+        {/* Section Header */}
+        <div className="mb-14 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="font-serif text-4xl font-normal tracking-tight text-[#F5F2E9] sm:text-5xl lg:text-6xl">
+              Curated Collections
+            </h2>
 
-      <div className="relative mx-auto max-w-[1440px]">
-
-        {/* Section Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
-          className="mx-auto mb-12 max-w-3xl text-center sm:mb-16 lg:mb-20"
-        >
-          {/* Eyebrow */}
-          <div className="mb-5 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#D9A441]/60" />
-
-            <span className="text-[10px] font-medium tracking-[0.28em] text-[#D9A441] sm:text-xs">
-              THE COLLECTION
-            </span>
-
-            <span className="h-px w-8 bg-[#D9A441]/60" />
+            <p className="mt-5 max-w-lg text-sm leading-7 text-[#A6B4C2] sm:text-base">
+              Discover remarkable ceramic traditions shaped by centuries of
+              craftsmanship, culture and artistic expression.
+            </p>
           </div>
 
-          {/* Heading */}
-          <h2 className="font-serif text-3xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            Explore the Collections
-          </h2>
-
-          {/* Description */}
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#B7C7D7]/80 sm:mt-6 sm:text-base sm:leading-8">
-            Discover centuries of Chinese ceramic artistry through
-            distinctive traditions, timeless craftsmanship and
-            extraordinary cultural heritage.
-          </p>
-        </motion.div>
-
-        {/* Collection Grid */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-
-          {collections.map((collection, index) => (
-            <motion.article
-              key={collection.id}
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.65,
-                delay: index * 0.12,
-              }}
-              className="group relative"
+          {/* Carousel Navigation */}
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => scroll('left')}
+              aria-label="Previous collections"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-[#F5F2E9] transition-all duration-300 hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#0B1F33]"
             >
-              {/* Image Card */}
-              <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#122B43]">
+              <ArrowLeft size={18} />
+            </button>
 
-                {/* Image */}
-                <div className="relative aspect-[4/5] overflow-hidden">
-
-                  <img
-                    src={collection.image}
-                    alt={collection.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-
-                  {/* Image Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071725] via-[#071725]/10 to-transparent opacity-90" />
-
-                  {/* Top label */}
-                  <div className="absolute left-4 top-4">
-                    <span className="rounded-full border border-[#D9A441]/30 bg-[#0B1F33]/70 px-3 py-1.5 text-[9px] tracking-[0.15em] text-[#D9A441] backdrop-blur-md sm:text-[10px]">
-                      {collection.accent}
-                    </span>
-                  </div>
-
-                  {/* Number */}
-                  <div className="absolute right-4 top-4">
-                    <span className="text-xs tracking-[0.15em] text-white/50">
-                      {collection.id}
-                    </span>
-                  </div>
-
-                  {/* Bottom content */}
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-
-                    <p className="mb-3 text-[9px] tracking-[0.16em] text-[#D9A441] sm:text-[10px]">
-                      {collection.period}
-                    </p>
-
-                    <h3 className="font-serif text-xl leading-snug text-white sm:text-2xl">
-                      {collection.name}
-                    </h3>
-
-                    <p className="mt-3 text-xs leading-6 text-white/65 sm:text-sm sm:leading-7">
-                      {collection.description}
-                    </p>
-
-                    {/* Explore link style */}
-                    <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4">
-
-                      <span className="text-[10px] font-medium tracking-[0.15em] text-white/70 transition-colors duration-300 group-hover:text-[#D9A441] sm:text-xs">
-                        EXPLORE COLLECTION
-                      </span>
-
-                      <ArrowUpRight
-                        size={17}
-                        className="text-[#D9A441] transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-                      />
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-                {/* Hover Border */}
-                <div className="pointer-events-none absolute inset-0 rounded-xl border border-[#D9A441]/0 transition-colors duration-500 group-hover:border-[#D9A441]/30" />
-
-              </div>
-
-            </motion.article>
-          ))}
-
+            <button
+              type="button"
+              onClick={() => scroll('right')}
+              aria-label="Next collections"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 text-[#F5F2E9] transition-all duration-300 hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#0B1F33]"
+            >
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
 
-        {/* Bottom Note */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mt-12 flex items-center justify-center sm:mt-16"
+        {/* Collection Carousel */}
+        <div
+          ref={carouselRef}
+          className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-3 scrollbar-hide"
         >
-          <div className="flex items-center gap-3 text-center">
-            <span className="h-px w-8 bg-[#D9A441]/30" />
+          {collections.map((collection) => (
+            <article
+              key={collection.title}
+              className="group min-w-[85%] snap-start overflow-hidden rounded-xl border border-white/[0.07] bg-[#10263C] sm:min-w-[48%] lg:min-w-[calc(33.333%-16px)]"
+            >
+              {/* Collection Image */}
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#142A40]">
+                <img
+                  src={collection.image}
+                  alt={collection.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
 
-            <p className="text-[9px] tracking-[0.2em] text-white/40 sm:text-xs">
-              PRESERVING ART · CELEBRATING CULTURE
-            </p>
+              {/* Collection Information */}
+              <div className="flex min-h-[220px] flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <h3 className="font-serif text-2xl font-normal leading-snug text-[#F5F2E9] sm:text-3xl">
+                    {collection.title}
+                  </h3>
 
-            <span className="h-px w-8 bg-[#D9A441]/30" />
-          </div>
-        </motion.div>
+                  <p className="mt-4 max-w-sm text-sm leading-7 text-[#A6B4C2]">
+                    {collection.description}
+                  </p>
+                </div>
+
+                <a
+                  href="#artistry-techniques"
+                  className="group/link mt-7 inline-flex w-fit items-center gap-3 rounded-md bg-[#D9A441] px-5 py-3 text-sm font-semibold tracking-wide text-[#0B1F33] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E8BB65] hover:shadow-[0_8px_24px_rgba(217,164,65,0.20)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8BB65] focus-visible:ring-offset-2 focus-visible:ring-offset-[#10263C]"
+                  >
+                  <span>Explore Collection</span>
+
+                  <ArrowUpRight
+                    size={17}
+                    className="transition-transform duration-300 group-hover/link:translate-x-1 group-hover/link:-translate-y-1"
+                  />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
 
       </div>
     </section>

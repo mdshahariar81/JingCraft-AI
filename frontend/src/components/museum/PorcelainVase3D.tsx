@@ -158,7 +158,7 @@ function PorcelainVase3D({ artifactName }: PorcelainVase3DProps) {
           fov: 38,
         }}
         dpr={[1, 1.5]}
-        shadows
+        shadows="percentage"
         gl={{
           antialias: true,
           alpha: true,

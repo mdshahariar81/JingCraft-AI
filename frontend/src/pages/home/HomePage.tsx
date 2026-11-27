@@ -253,7 +253,7 @@ function HomePage() {
               {t('featured.title')}
             </h2>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-text-muted sm:text-base">
               {t('featured.description')}
             </p>
           </motion.div>
@@ -316,7 +316,7 @@ function HomePage() {
                     />
                   </div>
 
-                  <p className="mt-5 min-h-[72px] text-sm leading-7 text-muted">
+                  <p className="mt-5 min-h-[72px] text-sm leading-7 text-text-muted">
                     {t(`featured.items.${collection.key}.description`)}
                   </p>
 
@@ -386,7 +386,7 @@ function HomePage() {
                 {t('museumPreview.title')}
               </h2>
 
-              <p className="mt-6 max-w-xl text-sm leading-8 text-muted sm:text-base">
+              <p className="mt-6 max-w-xl text-sm leading-8 text-text-muted sm:text-base">
                 {t('museumPreview.description')}
               </p>
 
@@ -404,7 +404,7 @@ function HomePage() {
                           {t(`museumPreview.highlights.${item}.title`)}
                         </h3>
 
-                        <p className="mt-1 text-xs leading-6 text-muted">
+                        <p className="mt-1 text-xs leading-6 text-text-muted">
                           {t(`museumPreview.highlights.${item}.description`)}
                         </p>
                       </div>
@@ -449,7 +449,7 @@ function HomePage() {
                     <div className="text-center">
                       <div className="mx-auto size-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
 
-                      <p className="mt-4 text-xs text-muted">
+                      <p className="mt-4 text-xs text-text-muted">
                         {t('museumPreview.loading')}
                       </p>
                     </div>
@@ -484,7 +484,7 @@ function HomePage() {
         {t('designPreview.title')}
       </h2>
 
-      <p className="mt-6 max-w-xl text-sm leading-8 text-muted sm:text-base">
+      <p className="mt-6 max-w-xl text-sm leading-8 text-text-muted sm:text-base">
         {t('designPreview.description')}
       </p>
 
@@ -586,7 +586,7 @@ function HomePage() {
             {t('designPreview.previewTitle')}
           </h3>
 
-          <p className="mt-1 text-xs leading-6 text-muted sm:text-sm">
+          <p className="mt-1 text-xs leading-6 text-text-muted sm:text-sm">
             {t('designPreview.previewCaption')}
           </p>
         </div>
@@ -619,7 +619,7 @@ function HomePage() {
         {t('heritageJourney.title')}
       </h2>
 
-      <p className="mx-auto mt-6 max-w-2xl text-sm leading-8 text-muted sm:text-base">
+      <p className="mx-auto mt-6 max-w-2xl text-sm leading-8 text-text-muted sm:text-base">
         {t('heritageJourney.description')}
       </p>
     </motion.div>
@@ -701,7 +701,7 @@ function HomePage() {
                   {t(`heritageJourney.periods.${item.key}.title`)}
                 </p>
 
-                <p className="mt-4 text-xs leading-7 text-muted sm:text-sm">
+                <p className="mt-4 text-xs leading-7 text-text-muted sm:text-sm">
                   {t(`heritageJourney.periods.${item.key}.description`)}
                 </p>
               </div>
