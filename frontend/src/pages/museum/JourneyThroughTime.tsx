@@ -87,13 +87,9 @@ export default function JourneyThroughTime() {
           className="mx-auto mb-20 max-w-3xl text-center sm:mb-28 lg:mb-32"
         >
           <div className="mb-5 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#D9A441]/60" />
-
             <span className="text-[10px] tracking-[0.25em] text-[#D9A441] sm:text-xs">
               A HISTORY OF ART & CULTURE
             </span>
-
-            <span className="h-px w-8 bg-[#D9A441]/60" />
           </div>
 
           <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-7xl">

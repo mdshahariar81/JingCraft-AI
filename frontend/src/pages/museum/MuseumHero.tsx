@@ -1,4 +1,3 @@
-
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Environment, useGLTF } from '@react-three/drei'
@@ -47,7 +46,7 @@ function CeramicModel() {
 
 function ModelViewer() {
   return (
-    <div className="relative mx-auto h-[300px] w-full max-w-[420px] sm:h-[420px] lg:h-[540px] lg:max-w-none">
+    <div className="relative mx-auto h-[280px] w-full max-w-[420px] sm:h-[360px] lg:h-[460px] lg:max-w-none">
 
       {/* Animated Circular Background */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -59,7 +58,7 @@ function ModelViewer() {
             repeat: Infinity,
             ease: 'linear',
           }}
-          className="h-[220px] w-[220px] rounded-full border border-[#D9A441]/30 sm:h-[340px] sm:w-[340px] lg:h-[400px] lg:w-[400px]"
+          className="h-[220px] w-[220px] rounded-full border border-[#D9A441]/30 sm:h-[300px] sm:w-[300px] lg:h-[360px] lg:w-[360px]"
         />
 
         <motion.div
@@ -69,10 +68,10 @@ function ModelViewer() {
             repeat: Infinity,
             ease: 'linear',
           }}
-          className="absolute h-[190px] w-[190px] rounded-full border border-[#D9A441]/20 sm:h-[300px] sm:w-[300px] lg:h-[360px] lg:w-[360px]"
+          className="absolute h-[190px] w-[190px] rounded-full border border-[#D9A441]/20 sm:h-[260px] sm:w-[260px] lg:h-[320px] lg:w-[320px]"
         />
 
-        <div className="absolute h-[160px] w-[160px] rounded-full border border-[#D9A441]/10 sm:h-[260px] sm:w-[260px] lg:h-[320px] lg:w-[320px]" />
+        <div className="absolute h-[160px] w-[160px] rounded-full border border-[#D9A441]/10 sm:h-[220px] sm:w-[220px] lg:h-[280px] lg:w-[280px]" />
 
       </div>
 
@@ -125,7 +124,7 @@ function ModelViewer() {
       </div>
 
       {/* 360 Degree Label */}
-      <div className="pointer-events-none absolute bottom-1 left-0 right-0 z-20 text-center text-[8px] tracking-[0.2em] text-white/40 sm:bottom-5 sm:text-[9px] lg:bottom-6">
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 text-center text-[8px] tracking-[0.2em] text-white/40 sm:bottom-3 sm:text-[9px] lg:bottom-4">
         360° VISUAL EXPLORATION
       </div>
 
@@ -139,7 +138,7 @@ function ModelViewer() {
 
 export default function MuseumHero() {
   return (
-    <section className="relative min-h-[calc(100vh-72px)] overflow-hidden bg-[#0B1F33] text-white">
+    <section className="relative overflow-hidden bg-[#0B1F33] text-white">
 
       {/* Background Atmosphere */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,rgba(45,88,120,0.35),transparent_55%)]" />
@@ -149,17 +148,18 @@ export default function MuseumHero() {
         <div className="h-full w-full bg-[linear-gradient(90deg,transparent_49.9%,rgba(255,255,255,0.3)_50%,transparent_50.1%)]" />
       </div>
 
-      <div className="relative mx-auto max-w-[1440px] px-5 py-8 sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+      {/* Hero Container */}
+      <div className="relative mx-auto max-w-[1440px] px-5 py-5 sm:px-10 sm:py-7 lg:px-16 lg:py-8">
 
         {/* Main Layout */}
-        <div className="grid items-center gap-3 lg:grid-cols-2 lg:gap-10">
+        <div className="grid items-center gap-2 lg:grid-cols-2 lg:gap-8">
 
           {/* 3D MODEL */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1 }}
-            className="order-1 relative lg:order-2"
+            className="relative order-1 lg:order-2"
           >
             <ModelViewer />
           </motion.div>
@@ -169,11 +169,11 @@ export default function MuseumHero() {
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="order-2 relative z-20 mx-auto w-full max-w-[680px] text-center lg:order-1 lg:text-left"
+            className="relative z-20 order-2 mx-auto w-full max-w-[680px] text-center lg:order-1 lg:text-left"
           >
 
             {/* Eyebrow */}
-            <div className="mb-5 flex items-center justify-center sm:mb-8 lg:justify-start">
+            <div className="mb-4 flex items-center justify-center sm:mb-6 lg:justify-start">
 
               <span className="text-[10px] font-semibold tracking-[0.2em] text-[#D9A441] sm:text-xs sm:tracking-[0.24em]">
                 THE DIGITAL CERAMIC MUSEUM
@@ -195,7 +195,7 @@ export default function MuseumHero() {
             </h1>
 
             {/* Description */}
-            <p className="mx-auto mt-5 max-w-[520px] text-sm leading-7 text-[#B7C7D7] sm:mt-8 sm:text-base sm:leading-8 lg:mx-0">
+            <p className="mx-auto mt-4 max-w-[520px] text-sm leading-7 text-[#B7C7D7] sm:mt-6 sm:text-base sm:leading-8 lg:mx-0">
 
               A digital museum that brings China's ceramic heritage to life
               through interactive exploration, 3D visualization, and AI creativity.
@@ -203,7 +203,7 @@ export default function MuseumHero() {
             </p>
 
             {/* Buttons */}
-            <div className="mt-6 flex w-full flex-row justify-center gap-3 sm:mt-8 sm:gap-4 lg:justify-start">
+            <div className="mt-5 flex w-full flex-row justify-center gap-3 sm:mt-7 sm:gap-4 lg:justify-start">
 
               <Link
                 to="/heritage"
@@ -222,7 +222,7 @@ export default function MuseumHero() {
             </div>
 
             {/* Feature Strip */}
-            <div className="mt-8 border-t border-white/10 pt-5 sm:mt-12 sm:pt-7">
+            <div className="mt-6 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5">
 
               <div className="grid grid-cols-3 gap-2 text-left sm:gap-4">
 
@@ -295,9 +295,9 @@ export default function MuseumHero() {
         </div>
 
         {/* Scroll Indicator */}
-        <div className="mt-8 hidden flex-col items-center gap-2 text-white/50 lg:flex">
+        <div className="mt-3 hidden flex-col items-center gap-1.5 text-white/50 lg:flex">
 
-          <div className="flex h-10 w-6 items-center justify-center rounded-full border border-white/30">
+          <div className="flex h-8 w-6 items-center justify-center rounded-full border border-white/30">
             <div className="h-2 w-1 animate-bounce rounded-full bg-white/70" />
           </div>
 

@@ -79,8 +79,6 @@ export default function SymbolsMotifs() {
           className="mb-12 text-center sm:mb-16"
         >
           <div className="mb-4 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#B88637]" />
-
             <p className="text-[10px] font-semibold tracking-[0.28em] text-[#A4752B] sm:text-xs">
               SYMBOLS & CULTURAL MEANINGS
             </p>
@@ -188,8 +186,6 @@ export default function SymbolsMotifs() {
                 </div>
 
                 <div className="mt-10 flex items-center gap-3">
-                  <span className="h-px w-10 bg-[#C9A66B]" />
-
                   <span className="text-xs tracking-[0.15em] text-[#637487]">
                     CHINESE CERAMIC HERITAGE
                   </span>
