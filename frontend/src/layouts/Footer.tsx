@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Sparkles, ArrowUpRight, ArrowUp } from 'lucide-react'
+import { ArrowUpRight, ArrowUp } from 'lucide-react'
 
 function Footer() {
   const { t } = useTranslation()
@@ -32,16 +32,21 @@ function Footer() {
         className="pointer-events-none absolute -right-40 top-0 size-[500px] rounded-full bg-[#66877A]/10 blur-[120px]"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-20 lg:px-12">
+      <div className="relative mx-auto max-w-[1440px] px-5 pt-14 sm:px-8 sm:pt-20 lg:px-12">
 
         {/* Main Footer Content */}
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-16">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-12 text-center sm:gap-x-10 lg:grid-cols-3 lg:gap-16 lg:text-left">
 
           {/* Brand */}
-          <div className="space-y-6">
+          <div className="col-span-2 flex flex-col items-center space-y-6 lg:col-span-1 lg:items-start">
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-white text-[#193C67] shadow-lg shadow-black/10">
-                <Sparkles size={22} />
+              <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-lg shadow-black/10">
+                <img
+                  src="/images/logo/logo.png"
+                  alt="JingCraft AI"
+                  draggable={false}
+                  className="size-full object-contain"
+                />
               </div>
 
               <span className="text-xl font-semibold tracking-tight text-white">
@@ -60,12 +65,12 @@ function Footer() {
           </div>
 
           {/* Navigation */}
-          <div>
+          <div className="flex flex-col items-center lg:items-start">
             <h3 className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#D7C49B]">
               Explore
             </h3>
 
-            <ul className="space-y-4">
+            <ul className="space-y-4 text-center lg:text-left">
               {footerLinks.map((item) => (
                 <li key={item.key}>
                   <Link
@@ -85,7 +90,7 @@ function Footer() {
           </div>
 
           {/* Mission */}
-          <div>
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <h3 className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#D7C49B]">
               Our Vision
             </h3>
@@ -96,8 +101,8 @@ function Footer() {
               more accessible to the world.
             </p>
 
-            <div className="mt-7 flex items-center gap-2">
-              <span className="size-2 rounded-full bg-[#66877A]" />
+            <div className="mt-7 flex items-center justify-center gap-2 lg:justify-start">
+
               <span className="text-xs tracking-wide text-[#AEBFD2]">
                 PRESERVING HERITAGE · INSPIRING INNOVATION
               </span>
@@ -106,10 +111,10 @@ function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="mt-16 border-t border-white/15 pt-6 sm:mt-20">
+        <div className="mt-14 border-t border-white/15 pt-6 sm:mt-16 lg:mt-20">
 
           {/* Copyright and Back to Top */}
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:items-center lg:justify-between lg:text-left">
 
             <p className="text-xs text-[#AEBFD2]">
               © {currentYear} JingCraft AI. All rights reserved.
@@ -118,7 +123,7 @@ function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="group inline-flex w-fit items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs font-medium text-white transition-all duration-300 hover:border-[#B69A62] hover:bg-white/5"
+              className="group inline-flex w-fit items-center justify-center gap-3 rounded-full border border-white/20 px-6 py-3 text-xs font-medium text-white transition-all duration-300 hover:border-[#B69A62] hover:bg-[#B69A62] hover:text-[#142B49]"
             >
               Back to top
 
@@ -140,7 +145,7 @@ function Footer() {
             className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-b from-transparent to-[#142B49]"
           />
 
-          <h2 className="select-none whitespace-nowrap text-center text-[clamp(3.1rem,16vw,14rem)] font-bold leading-[0.85] tracking-[-0.075em] text-transparent bg-clip-text bg-gradient-to-b from-[#A9BBD2]/55 via-[#7089AA]/35 to-[#193C67]/5">
+          <h2 className="select-none whitespace-nowrap text-center text-[clamp(2.7rem,13vw,14rem)] font-bold leading-[0.85] tracking-[-0.075em] text-transparent bg-clip-text bg-gradient-to-b from-[#A9BBD2]/55 via-[#7089AA]/35 to-[#193C67]/5">
             JINGCRAFT
           </h2>
         </div>

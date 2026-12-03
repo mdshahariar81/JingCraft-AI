@@ -225,3 +225,10 @@ img {
     @apply font-sans;
   }
 }
+
+/* JingCraft viewport background fix */
+html,
+body,
+#root {
+  background-color: #142B49;
+}

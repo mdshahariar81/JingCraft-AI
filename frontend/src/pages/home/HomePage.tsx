@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, Hand, Palette, ScrollText, Brush, Flower2 } from 'lucide-react'
 
 // Lazy-load the 3D scene to keep the initial homepage bundle lighter.
 const PorcelainVase3D = lazy(
@@ -41,7 +41,7 @@ function HomePage() {
 
   return (
     <>
-        
+
 
             {/* =====================================================
           HERO SECTION — HUMANIZED JINGCRAFT AI
@@ -205,25 +205,6 @@ function HomePage() {
 
             </motion.div>
 
-            {/* =====================================================
-                BRAND SIGNATURE
-            ====================================================== */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 15 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.7 },
-                },
-              }}
-              className="mt-9 flex w-full items-center justify-center border-t border-[#193C67]/15 pt-5 sm:mt-12 lg:justify-start"
-            >
-              <p className="text-[11px] tracking-wide text-[#193C67]/65 sm:text-xs">
-                {t('brand.tagline')}
-              </p>
-            </motion.div>
-
           </motion.div>
 
         </div>
@@ -234,7 +215,7 @@ function HomePage() {
       {/* =====================================================
           2. FEATURED CHINESE CERAMIC HERITAGE
       ====================================================== */}
-      <section className="relative overflow-hidden bg-[#F5F2E9] py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-[#F5F2E9] pt-8 pb-20 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
 
           {/* Section heading */}
@@ -270,7 +251,7 @@ function HomePage() {
                   duration: 0.6,
                   delay: index * 0.12,
                 }}
-                className="group overflow-hidden rounded-2xl border border-[#D8D0C0] bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#D8D0C0] bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
               >
                 {/* Decorative collection artwork */}
                 <div
@@ -295,46 +276,50 @@ function HomePage() {
                 </div>
 
                 {/* Collection information */}
-                <div className="p-6 sm:p-7">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-xl font-semibold text-primary">
-                        {t(`featured.items.${collection.key}.name`)}
-                      </h3>
+                <div className="flex flex-1 flex-col p-6 text-center sm:p-7 lg:text-left">
 
-                      <p className="mt-1 font-serif text-sm text-accent">
-                        {t(`featured.items.${collection.key}.chineseName`)}
-                      </p>
+                  {/* Collection title and Chinese name */}
+                  <div>
+                    <h3 className="font-serif text-xl font-semibold leading-snug text-primary sm:text-2xl">
+                      {t(`featured.items.${collection.key}.name`)}
+                    </h3>
 
-                      <span className="mt-3 inline-flex rounded-full bg-[#F5F2E9] px-3 py-1 text-[10px] font-medium tracking-wide text-primary">
-                        {t(`featured.items.${collection.key}.period`)}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`mt-1 size-2.5 shrink-0 rounded-full ${collection.accent}`}
-                    />
+                    <p className="mt-2 font-serif text-sm tracking-wide text-[#A6ADB5]">
+                      {t(`featured.items.${collection.key}.chineseName`)}
+                    </p>
                   </div>
 
-                  <p className="mt-5 min-h-[72px] text-sm leading-7 text-text-muted">
+                  {/* Dynasty label */}
+                  <div className="mt-4 flex justify-center lg:justify-start">
+                    <span className="text-[12px] font-semibold tracking-wide text-[#77715F] sm:text-[13px]">
+                      {t(`featured.items.${collection.key}.period`)}
+                    </span>
+                  </div>
+
+                  {/* Collection description */}
+                  <p className="mt-5 text-sm leading-7 text-text-muted sm:text-[15px]">
                     {t(`featured.items.${collection.key}.description`)}
                   </p>
 
-                  <Link
-                    to="/museum"
-                    className="group/link mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent"
-                  >
-                    {t('featured.discover')}
+                  {/* Discover collection button */}
+                  <div className="mt-7 flex justify-center lg:mt-auto lg:justify-start lg:pt-7">
+                    <Link
+                      to="/museum"
+                      className="group/link inline-flex min-h-11 items-center justify-center gap-3 rounded-full border border-[#D8D0C0] bg-[#F8F6F0] px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#193C67] hover:bg-[#193C67] hover:!text-white hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    >
+                      {t('featured.discover')}
 
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform group-hover/link:translate-x-1"
-                    />
-                  </Link>
+                      <ArrowRight
+                        size={17}
+                        className="transition-transform duration-300 group-hover/link:translate-x-1"
+                      />
+                    </Link>
+                  </div>
+
                 </div>
               </motion.article>
-            ))}
-          </div>
+              ))}
+            </div>
 
           {/* Explore all collections */}
           <div className="mt-12 text-center">
@@ -359,7 +344,7 @@ function HomePage() {
       ====================================================== */}
       <div
         aria-hidden="true"
-        className="relative h-20 bg-gradient-to-b from-[#F5F2E9] via-[#F0EBDD] to-[#EAE5D8] sm:h-24 lg:h-28"
+        className="relative h-8 bg-gradient-to-b from-[#F5F2E9] via-[#F0EBDD] to-[#EAE5D8] sm:h-10 lg:h-12"
       >
         <div className="absolute left-1/2 top-1/2 h-px w-20 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-[#B69A62]/50 to-transparent" />
       </div>
@@ -367,7 +352,7 @@ function HomePage() {
       {/* =====================================================
           4. VIRTUAL MUSEUM 3D EXPERIENCE
       ====================================================== */}
-      <section className="relative overflow-hidden bg-[#EAE5D8] py-20 sm:py-24 lg:py-28">
+      <section className="relative overflow-hidden bg-[#EAE5D8] pt-8 pb-20 sm:pt-10 sm:pb-24 lg:pt-12 lg:pb-28">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
 
@@ -377,46 +362,59 @@ function HomePage() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
+              className="text-center lg:text-left"
             >
-              <span className="text-xs font-semibold tracking-[0.25em] text-accent">
+              <span className="text-xs font-semibold tracking-[0.25em] text-[#8C7045]">
                 {t('museumPreview.eyebrow')}
               </span>
 
-              <h2 className="mt-5 text-3xl font-semibold leading-tight text-primary sm:text-4xl lg:text-5xl">
+              <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold leading-tight text-primary sm:text-4xl lg:mx-0 lg:text-5xl">
                 {t('museumPreview.title')}
               </h2>
 
-              <p className="mt-6 max-w-xl text-sm leading-8 text-text-muted sm:text-base">
+              <p className="mx-auto mt-6 max-w-xl text-sm leading-8 text-text-muted sm:text-base lg:mx-0">
                 {t('museumPreview.description')}
               </p>
 
               {/* Cultural highlights */}
-              <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-3 lg:grid-cols-1">
+              <div className="mx-auto mt-8 grid w-full max-w-xl grid-cols-1 gap-6 text-left lg:mx-0 lg:mt-9">
                 {(['history', 'craftsmanship', 'artistry'] as const).map(
-                  (item) => (
-                    <div key={item} className="flex items-start gap-4">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-antique-gold/40 bg-white/70 text-accent">
-                        <Sparkles size={17} />
-                      </div>
+                  (item) => {
+                    const Icon =
+                      item === 'history'
+                        ? BookOpen
+                        : item === 'craftsmanship'
+                          ? Hand
+                          : Palette
 
-                      <div>
-                        <h3 className="text-sm font-semibold text-primary">
-                          {t(`museumPreview.highlights.${item}.title`)}
-                        </h3>
+                    return (
+                      <div
+                        key={item}
+                        className="flex w-full items-start gap-4 text-left"
+                      >
+                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#D8C9A9] bg-[#F8F5ED] text-[#193C67]">
+                          <Icon size={21} strokeWidth={1.7} />
+                        </div>
 
-                        <p className="mt-1 text-xs leading-6 text-text-muted">
-                          {t(`museumPreview.highlights.${item}.description`)}
-                        </p>
+                        <div>
+                          <h3 className="text-sm font-semibold text-primary">
+                            {t(`museumPreview.highlights.${item}.title`)}
+                          </h3>
+
+                          <p className="mt-1 text-xs leading-6 text-text-muted">
+                            {t(`museumPreview.highlights.${item}.description`)}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  )
+                    )
+                  }
                 )}
               </div>
 
               {/* Open the full virtual museum */}
               <Link
                 to="/museum"
-                className="group mt-10 inline-flex items-center gap-3 rounded-lg bg-[#193C67] px-7 py-4 text-sm font-medium !text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#244D7D]"
+                className="group mx-auto mt-10 flex w-fit items-center justify-center gap-3 rounded-lg bg-[#193C67] px-7 py-4 text-sm font-medium !text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#244D7D] lg:mx-0"
               >
                 {t('museumPreview.explore')}
 
@@ -462,7 +460,7 @@ function HomePage() {
           </div>
         </div>
       </section>
-      
+
 {/* =====================================================
     5. AI DESIGN STUDIO PREVIEW
 ====================================================== */}
@@ -475,40 +473,43 @@ function HomePage() {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7 }}
+      className="text-center lg:text-left"
     >
-      <span className="text-xs font-semibold tracking-[0.25em] text-accent">
+      <span className="text-xs font-semibold tracking-[0.25em] text-[#8C7045]">
         {t('designPreview.eyebrow')}
       </span>
 
-      <h2 className="mt-5 max-w-xl text-3xl font-semibold leading-tight text-primary sm:text-4xl lg:text-5xl">
+      <h2 className="mx-auto mt-5 max-w-xl text-3xl font-semibold leading-tight text-[#193C67] sm:text-4xl lg:mx-0 lg:text-5xl">
         {t('designPreview.title')}
       </h2>
 
-      <p className="mt-6 max-w-xl text-sm leading-8 text-text-muted sm:text-base">
+      <p className="mx-auto mt-6 max-w-xl text-sm leading-8 text-[#5F5A50] sm:text-base lg:mx-0">
         {t('designPreview.description')}
       </p>
 
-      <div className="mt-9 space-y-5">
+      {/* Design features: left-aligned text with individual cultural icons */}
+      <div className="mx-auto mt-9 w-fit space-y-5 text-left lg:mx-0">
         {([
-          'featureOne',
-          'featureTwo',
-          'featureThree',
-        ] as const).map((feature) => (
-          <div key={feature} className="flex items-center gap-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-antique-gold/40 bg-white text-accent">
-              <Sparkles size={17} />
+          { key: 'featureOne', Icon: ScrollText },
+          { key: 'featureTwo', Icon: Flower2 },
+          { key: 'featureThree', Icon: Brush },
+        ] as const).map(({ key, Icon }) => (
+          <div key={key} className="flex items-center gap-4">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#D8C9A9] bg-[#F8F5ED] text-[#193C67]">
+              <Icon size={21} strokeWidth={1.7} />
             </div>
 
-            <p className="text-sm font-medium text-primary">
-              {t(`designPreview.${feature}`)}
+            <p className="text-sm font-medium text-[#193C67]">
+              {t(`designPreview.${key}`)}
             </p>
           </div>
         ))}
       </div>
 
+      {/* Center the button on mobile and tablet */}
       <Link
         to="/design-studio"
-        className="group mt-10 inline-flex items-center justify-center gap-3 rounded-lg bg-[#193C67] px-7 py-4 text-sm font-medium !text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#244D7D]"
+        className="group mx-auto mt-10 inline-flex items-center justify-center gap-3 rounded-lg bg-[#193C67] px-7 py-4 text-sm font-medium !text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#244D7D] lg:mx-0"
       >
         {t('designPreview.button')}
         <ArrowRight
@@ -554,7 +555,10 @@ function HomePage() {
 
           <div className="absolute size-[72%] rounded-full border border-[#193C67]/20" />
 
-          <div className="relative flex size-[58%] items-center justify-center rounded-full border border-[#B69A62]/40 bg-white/50 shadow-inner backdrop-blur-sm">
+          <div
+            className="relative flex aspect-square h-[58%] w-[58%] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#B69A62]/40 bg-transparent"
+            style={{ clipPath: 'circle(50%)' }}
+          >
             <div className="absolute inset-3 rounded-full border border-[#193C67]/20" />
 
             <motion.span
@@ -611,7 +615,7 @@ function HomePage() {
       transition={{ duration: 0.7 }}
       className="mx-auto max-w-3xl text-center"
     >
-      <span className="text-[10px] font-semibold tracking-[0.25em] text-accent sm:text-xs">
+      <span className="text-[10px] font-semibold tracking-[0.25em] text-[#8C7045] sm:text-xs">
         {t('heritageJourney.eyebrow')}
       </span>
 
@@ -658,11 +662,11 @@ function HomePage() {
           >
 
             {/* Timeline Marker */}
-            <div className="relative z-10 flex items-center gap-4 md:mb-9 md:justify-center">
+            <div className="relative z-10 mb-4 flex items-center gap-4 md:mb-9 md:justify-center">
 
               <div className="flex size-[15px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#EAE5D8] bg-[#193C67] ring-1 ring-antique-gold/60" />
 
-              <span className="text-xs font-semibold tracking-[0.15em] text-accent md:hidden">
+              <span className="text-xs font-semibold tracking-[0.15em] text-[#8C7045] md:hidden">
                 {t(`heritageJourney.periods.${item.key}.period`)}
               </span>
             </div>
@@ -675,33 +679,33 @@ function HomePage() {
                 {/* Decorative Background Number */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-1 -top-5 select-none font-serif text-8xl text-primary/[0.045]"
+                  className="pointer-events-none absolute -right-1 -top-5 hidden select-none font-serif text-8xl text-primary/[0.045] md:block"
                 >
                   {item.number}
                 </span>
 
                 {/* Dynasty Symbol */}
                 <div className="relative flex size-14 items-center justify-center rounded-full border border-antique-gold/35 bg-[#F5F2E9]">
-                  <span className="font-serif text-3xl text-primary">
+                  <span className="font-serif text-3xl text-[#193C67]">
                     {item.symbol}
                   </span>
                 </div>
 
                 {/* Period */}
-                <p className="mt-6 hidden text-[10px] font-semibold tracking-[0.2em] text-accent md:block">
+                <p className="mt-6 hidden text-[10px] font-semibold tracking-[0.2em] text-[#8C7045] md:block">
                   {t(`heritageJourney.periods.${item.key}.period`)}
                 </p>
 
                 {/* Dynasty Name */}
-                <h3 className="mt-3 text-xl font-semibold text-primary">
+                <h3 className="mt-3 text-xl font-semibold text-[#193C67]">
                   {t(`heritageJourney.periods.${item.key}.name`)}
                 </h3>
 
-                <p className="mt-2 text-sm font-medium text-[#B69A62]">
+                <p className="mt-2 text-sm font-medium text-[#8C7045]">
                   {t(`heritageJourney.periods.${item.key}.title`)}
                 </p>
 
-                <p className="mt-4 text-xs leading-7 text-text-muted sm:text-sm">
+                <p className="mt-4 text-xs leading-7 text-[#514B40] sm:text-sm">
                   {t(`heritageJourney.periods.${item.key}.description`)}
                 </p>
               </div>
@@ -716,7 +720,7 @@ function HomePage() {
     <div className="mt-14 flex justify-center">
       <Link
         to="/heritage"
-        className="group inline-flex items-center justify-center gap-3 rounded-lg border border-primary/25 bg-white/60 px-7 py-4 text-sm font-medium text-primary transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-white"
+        className="group inline-flex items-center justify-center gap-3 rounded-lg border border-[#193C67]/25 bg-white/70 px-7 py-4 text-sm font-medium !text-[#193C67] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#193C67] hover:bg-[#193C67] hover:!text-white hover:shadow-lg"
       >
         {t('heritageJourney.explore')}
 
@@ -761,8 +765,6 @@ function HomePage() {
         >
           {/* Eyebrow */}
           <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-[#B69A62]/40 bg-white/5 px-5 py-2.5 backdrop-blur-sm">
-            <Sparkles size={15} className="text-[#D7BC83]" />
-
             <span className="text-[10px] font-semibold tracking-[0.25em] text-[#D7BC83] sm:text-xs">
               {t('finalCta.eyebrow')}
             </span>
@@ -795,10 +797,8 @@ function HomePage() {
 
             <Link
               to="/design-studio"
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-lg border border-white/30 bg-white/5 px-7 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D7BC83] hover:bg-white/10 sm:w-auto"
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-lg border border-[#D7BC83]/60 bg-transparent px-7 py-4 text-sm font-semibold !text-[#F5F2E9] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#D7BC83] hover:bg-[#D7BC83] hover:!text-[#193C67] hover:shadow-lg sm:w-auto"
             >
-              <Sparkles size={17} className="text-[#D7BC83]" />
-
               {t('finalCta.studioButton')}
             </Link>
 
@@ -818,7 +818,7 @@ function HomePage() {
         </motion.div>
       </section>
 
-      
+
     </>
   )
 }

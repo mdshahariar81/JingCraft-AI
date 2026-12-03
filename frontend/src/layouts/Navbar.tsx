@@ -8,7 +8,6 @@ import {
   X,
   ChevronDown,
   Languages,
-  Sparkles,
 } from 'lucide-react'
 
 const navigationItems = [
@@ -53,39 +52,49 @@ function Navbar() {
         aria-label="Main navigation"
         className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12"
       >
-        {/* Brand */}
-        <Link
-          to="/"
-          onClick={() => setMobileMenuOpen(false)}
-          className="group flex shrink-0 items-center gap-3"
-          aria-label="JingCraft AI Home"
-        >
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-white transition-transform duration-300 group-hover:scale-105">
-            <Sparkles size={21} strokeWidth={1.7} />
-          </div>
 
-          <div className="flex flex-col">
-            <span className="text-lg font-semibold leading-tight tracking-tight text-ink">
-              {t('brand.name')}
-            </span>
-            <span className="hidden text-[10px] tracking-[0.12em] text-muted sm:block">
-              {t('brand.tagline')}
-            </span>
-          </div>
-        </Link>
+        {/* =================================================
+            BRAND LOGO & TAGLINE
+        ================================================= */}
 
-        {/* Desktop Navigation */}
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="group flex shrink-0 items-center gap-3"
+            aria-label="JingCraft AI Home"
+          >
+            <img
+              src="/images/logo/logo.png"
+              alt="JingCraft AI"
+              draggable={false}
+              className="size-11 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+            />
+
+            <span className="font-serif text-[21px] font-semibold leading-none tracking-tight text-[#193C67]">
+              JingCraft AI
+            </span>
+          </Link>
+
+
+        {/* =================================================
+            DESKTOP NAVIGATION
+        ================================================= */}
+
         <div className="hidden items-center gap-7 lg:flex xl:gap-9">
+
           {navigationItems.map((item) => (
+
             <NavLink
               key={item.key}
               to={item.path}
               end={item.path === '/'}
               className={navLinkClasses}
             >
+
               {({ isActive }) => (
                 <>
                   {t(`navigation.${item.key}`)}
+
                   {isActive && (
                     <motion.span
                       layoutId="navbar-active-indicator"
@@ -95,13 +104,21 @@ function Navbar() {
                   )}
                 </>
               )}
+
             </NavLink>
+
           ))}
+
         </div>
 
-        {/* Desktop Actions */}
+        {/* =================================================
+            DESKTOP LANGUAGE SWITCHER
+        ================================================= */}
+
         <div className="hidden items-center gap-3 lg:flex">
+
           <div className="relative">
+
             <button
               type="button"
               onClick={() => setLanguageMenuOpen((open) => !open)}
@@ -109,20 +126,26 @@ function Navbar() {
               aria-haspopup="menu"
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-white/70"
             >
+
               <Languages size={17} />
+
               <span>
                 {currentLanguage === 'en' ? 'EN' : '中文'}
               </span>
+
               <ChevronDown
                 size={14}
                 className={`transition-transform ${
                   languageMenuOpen ? 'rotate-180' : ''
                 }`}
               />
+
             </button>
 
             <AnimatePresence>
+
               {languageMenuOpen && (
+
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -131,6 +154,7 @@ function Navbar() {
                   role="menu"
                   className="absolute right-0 top-full mt-2 w-40 overflow-hidden rounded-xl border border-border bg-white p-1 shadow-lg"
                 >
+
                   <button
                     type="button"
                     role="menuitem"
@@ -156,13 +180,21 @@ function Navbar() {
                   >
                     简体中文
                   </button>
+
                 </motion.div>
+
               )}
+
             </AnimatePresence>
+
           </div>
+
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* =================================================
+            MOBILE MENU TOGGLE
+        ================================================= */}
+
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
@@ -173,11 +205,17 @@ function Navbar() {
         >
           {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
+
       </nav>
 
-      {/* Mobile Navigation */}
+      {/* =================================================
+          MOBILE NAVIGATION
+      ================================================= */}
+
       <AnimatePresence>
+
         {mobileMenuOpen && (
+
           <motion.div
             id="mobile-navigation"
             initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
@@ -186,9 +224,13 @@ function Navbar() {
             transition={{ duration: 0.25 }}
             className="overflow-hidden border-t border-border bg-background lg:hidden"
           >
+
             <div className="mx-auto flex max-w-[1440px] flex-col px-5 py-5 sm:px-8">
+
               <div className="flex flex-col gap-1">
+
                 {navigationItems.map((item) => (
+
                   <NavLink
                     key={item.key}
                     to={item.path}
@@ -204,18 +246,22 @@ function Navbar() {
                   >
                     {t(`navigation.${item.key}`)}
                   </NavLink>
+
                 ))}
+
               </div>
 
               <div className="my-4 border-t border-border" />
 
               <div className="flex items-center justify-between px-4">
+
                 <span className="flex items-center gap-2 text-sm text-muted">
                   <Languages size={17} />
                   Language
                 </span>
 
                 <div className="flex items-center gap-2">
+
                   <button
                     type="button"
                     onClick={() => changeLanguage('en')}
@@ -241,12 +287,19 @@ function Navbar() {
                   >
                     中文
                   </button>
+
                 </div>
+
               </div>
+
             </div>
+
           </motion.div>
+
         )}
+
       </AnimatePresence>
+
     </motion.header>
   )
 }
