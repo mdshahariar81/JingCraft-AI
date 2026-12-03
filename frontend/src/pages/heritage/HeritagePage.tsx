@@ -2,40 +2,51 @@
 const heritageItems = [
   {
     id: 1,
-    category: 'CERAMIC CULTURE',
-    title: 'The World of Chinese Pottery',
+    category: 'DECORATIVE ART',
+    title: 'The Art of Chinese Paper',
     description:
-      'Explore the rich traditions of Chinese ceramic culture, where everyday objects became expressions of craftsmanship, history and artistic identity.',
-    image: '/images/Heritage/pottery-asian-market.jpg',
-    imageClass: 'aspect-[4/3]',
+      'Colorful decorative patterns and traditional paper art reflect the creativity, symbolism and artistic traditions deeply rooted in Chinese culture.',
+    image: '/images/Heritage/pexels-hujason-27248540.jpg',
   },
   {
     id: 2,
-    category: 'TRADITIONAL CRAFT',
-    title: 'The Art of the Ceramic Bowl',
+    category: 'SYMBOL OF FORTUNE',
+    title: 'The Meaning of Fu',
     description:
-      'Discover the refined forms, delicate glaze and subtle decorative details that make traditional Chinese ceramic bowls timeless works of art.',
-    image: '/images/Heritage/traditional chinese ceramic bowl.png',
-    imageClass: 'aspect-[4/3]',
+      'The character Fu represents happiness, prosperity and good fortune. It is widely displayed during celebrations as a symbol of blessings and hope.',
+    image: '/images/Heritage/pexels-lily-lili-17626726-36692248.jpg',
   },
   {
     id: 3,
-    category: 'ART & CRAFTSMANSHIP',
-    title: 'The Elegance of the Teapot',
+    category: 'TRADITIONAL LIGHTING',
+    title: 'The Chinese Lantern',
     description:
-      'Traditional ceramic teapots reflect the harmony between practical design, artistic expression and the cultural significance of tea.',
-    image:
-      '/images/Heritage/—Pngtree—traditional ceramic chinese teapot_16448060.png',
-    imageClass: 'aspect-[4/3]',
+      'Traditional lanterns illuminate festivals and celebrations, symbolizing warmth, reunion, happiness and the beauty of Chinese cultural traditions.',
+    image: '/images/Heritage/pexels-marstion-3495966-8311558.jpg',
   },
   {
     id: 4,
-    category: 'HERITAGE COLLECTION',
-    title: 'Treasures of the Past',
+    category: 'FESTIVAL TRADITIONS',
+    title: 'Celebration in Red',
     description:
-      'From decorative vessels to treasured artifacts, ceramics preserve stories of ancient craftsmanship, trade and cultural exchange.',
-    image: '/images/Heritage/arrangement-antiques-market-objects.jpg',
-    imageClass: 'aspect-[4/3]',
+      'Red decorations, festive inscriptions and traditional ornaments create a vibrant atmosphere during important Chinese celebrations.',
+    image: '/images/Heritage/pexels-matthew-jesus-468170389-30918012.jpg',
+  },
+  {
+    id: 5,
+    category: 'FESTIVAL & CELEBRATION',
+    title: 'The Lantern Festival',
+    description:
+      'Lantern displays bring communities together and celebrate light, reunion and the continuation of cultural traditions through generations.',
+    image: '/images/Heritage/pexels-nick-sokolov-31615196-7245141.jpg',
+  },
+  {
+    id: 6,
+    category: 'CULTURAL CRAFT',
+    title: 'Traditional Chinese Art',
+    description:
+      'Traditional artistic expressions preserve the visual language, craftsmanship and cultural identity that have shaped Chinese heritage.',
+    image: '/images/Heritage/pexels-zhangkaiyv-6821490.jpg',
   },
 ]
 
@@ -48,7 +59,6 @@ function HeritagePage() {
       ================================================= */}
 
       <section className="px-5 pb-10 pt-16 sm:px-8 sm:pb-14 sm:pt-20 lg:pb-16 lg:pt-24">
-
         <div className="mx-auto max-w-5xl text-center">
 
           <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#B69A62] sm:text-xs">
@@ -65,14 +75,13 @@ function HeritagePage() {
           </p>
 
         </div>
-
       </section>
 
       {/* =================================================
           HERITAGE COLLECTION
       ================================================= */}
 
-      <section className="px-5 pb-20 sm:px-8 sm:pb-24 lg:px-12 lg:pb-28">
+      <section className="px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24">
 
         <div className="mx-auto max-w-7xl">
 
@@ -90,11 +99,11 @@ function HeritagePage() {
 
           </div>
 
-          {/* Responsive gallery */}
+          {/* Responsive ceramic gallery */}
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-7 lg:gap-10">
 
-            {heritageItems.map((item) => (
+            {heritageItems.slice(0, 4).map((item) => (
 
               <article
                 key={item.id}
@@ -105,7 +114,7 @@ function HeritagePage() {
 
                 <div className="relative overflow-hidden bg-[#EAE4D6]">
 
-                  <div className={`relative ${item.imageClass}`}>
+                  <div className="relative aspect-[4/3]">
 
                     <img
                       src={item.image}
@@ -132,6 +141,91 @@ function HeritagePage() {
                   </h3>
 
                   <p className="mt-3 max-w-xl text-sm leading-6 text-[#747B84] sm:text-[15px] sm:leading-7">
+                    {item.description}
+                  </p>
+
+                </div>
+
+              </article>
+
+            ))}
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* =================================================
+          CULTURAL SYMBOLS & TRADITIONS
+      ================================================= */}
+
+      <section className="border-t border-[#DCD5C6] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+
+        <div className="mx-auto max-w-7xl">
+
+          {/* Section introduction */}
+
+          <div className="mb-10 max-w-3xl sm:mb-14">
+
+            <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#B69A62] sm:text-xs">
+              Beyond Ceramic Art
+            </span>
+
+            <h2 className="mt-4 font-serif text-3xl leading-tight text-[#193C67] sm:text-4xl md:text-5xl">
+              Cultural Symbols & Traditions
+            </h2>
+
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#747B84] sm:text-base sm:leading-8">
+              Explore the symbols, celebrations and artistic
+              traditions that reflect the spirit and cultural
+              identity of China.
+            </p>
+
+          </div>
+
+          {/* Responsive cultural gallery */}
+
+          <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-12">
+
+            {heritageItems.slice(4, 6).map((item) => (
+
+              <article
+                key={item.id}
+                className="group min-w-0"
+              >
+
+                {/* Image */}
+
+                <div className="relative overflow-hidden bg-[#EAE4D6]">
+
+                  <div className="relative aspect-[4/5]">
+
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      draggable={false}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+
+                  </div>
+
+                </div>
+
+                {/* Content */}
+
+                <div className="pt-5 sm:pt-6">
+
+                  <span className="text-[9px] font-medium uppercase tracking-[0.2em] text-[#B69A62] sm:text-[10px]">
+                    {item.category}
+                  </span>
+
+                  <h3 className="mt-2 font-serif text-xl leading-snug text-[#193C67] sm:text-2xl">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-6 text-[#747B84] sm:text-[15px] sm:leading-7">
                     {item.description}
                   </p>
 
