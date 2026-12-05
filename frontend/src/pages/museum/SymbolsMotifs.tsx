@@ -1,62 +1,57 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
 
+import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
+
+// Keeps image paths and brand colors independent of translation content.
 const motifs = [
   {
     id: 'dragon',
-    name: 'The Dragon',
-    subtitle: 'Power & Prosperity',
-    character: '龍',
     image: '/images/museum/motifs/dragon_vase.png',
-    selectorImage: '/images/museum/motifs/dragon_motif.png',
-    description:
-      'The dragon stands as one of the most powerful symbols in Chinese culture. Representing wisdom, strength, prosperity and imperial authority, its presence on porcelain reflects a timeless pursuit of auspicious fortune.',
-    meaning: 'Wisdom · Strength · Fortune',
+    background: '#183653',
+    foreground: '#F7F4EC',
+    accent: '#D9B878',
   },
   {
     id: 'phoenix',
-    name: 'The Phoenix',
-    subtitle: 'Harmony & Renewal',
-    character: '鳳',
     image: '/images/museum/motifs/phoenix_motif.png',
-    selectorImage: '/images/museum/motifs/phoenix_motif.png',
-    description:
-      'The phoenix symbolizes renewal, grace and harmony. In traditional Chinese art, it is associated with virtue, beauty and the balance of complementary forces.',
-    meaning: 'Harmony · Renewal · Grace',
+    background: '#EDE5D5',
+    foreground: '#183653',
+    accent: '#A4752B',
   },
   {
     id: 'peony',
-    name: 'The Peony',
-    subtitle: 'Beauty & Abundance',
-    character: '牡丹',
     image: '/images/museum/motifs/peony_motif.png',
-    selectorImage: '/images/museum/motifs/peony_motif.png',
-    description:
-      'Often celebrated as the flower of wealth and honour, the peony represents abundance, beauty and prosperity. Its layered petals have inspired generations of ceramic artists.',
-    meaning: 'Abundance · Beauty · Honour',
+    background: '#244B68',
+    foreground: '#F7F4EC',
+    accent: '#D9B878',
   },
   {
     id: 'lotus',
-    name: 'The Lotus',
-    subtitle: 'Purity & Enlightenment',
-    character: '蓮',
     image: '/images/museum/motifs/lotus_motif.png',
-    selectorImage: '/images/museum/motifs/lotus_motif.png',
-    description:
-      'The lotus rises from muddy water yet remains pure. It represents spiritual growth, inner wisdom and the ability to remain graceful through adversity.',
-    meaning: 'Purity · Wisdom · Growth',
+    background: '#F1EBDD',
+    foreground: '#183653',
+    accent: '#A4752B',
   },
 ]
 
 export default function SymbolsMotifs() {
-  const [activeMotif, setActiveMotif] = useState(motifs[0])
+  const { t } = useTranslation()
+
+  // Reads the translated content from the active language JSON file.
+  const section = 'museumPage.symbolsMotifs'
 
   return (
     <section
       id="symbols-motifs"
-      className="relative overflow-hidden bg-[#F7F4EC] px-5 py-20 text-[#122E49] sm:px-8 sm:py-24 lg:px-16 lg:py-28"
+      className="
+        relative overflow-x-clip
+        bg-[#F7F4EC] text-[#122E49]
+        px-5 py-16
+        sm:px-8 sm:py-20
+        lg:px-16 lg:py-28
+      "
     >
-      {/* Background decorative ink landscape */}
+      {/* Existing decorative landscape background. */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[35%] opacity-[0.12]"
         style={{
@@ -70,7 +65,7 @@ export default function SymbolsMotifs() {
 
       <div className="relative mx-auto max-w-[1440px]">
 
-        {/* Editorial section heading */}
+        {/* Section introduction: translated through i18next. */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -78,188 +73,164 @@ export default function SymbolsMotifs() {
           transition={{ duration: 0.7 }}
           className="mb-12 text-center sm:mb-16"
         >
-          <div className="mb-4 flex items-center justify-center gap-3">
-            <p className="text-[10px] font-semibold tracking-[0.28em] text-[#A4752B] sm:text-xs">
-              SYMBOLS & CULTURAL MEANINGS
-            </p>
-          </div>
+          <p className="mb-4 text-[10px] font-semibold tracking-[0.28em] text-[#A4752B] sm:text-xs">
+            {t(`${section}.eyebrow`)}
+          </p>
 
-          <h2 className="mx-auto max-w-3xl text-center font-serif text-3xl leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
-            Stories Written
-            <span className="italic text-[#A4752B]"> in Porcelain</span>
+          <h2 className="mx-auto max-w-3xl font-serif text-3xl leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
+            {t(`${section}.titleLineOne`)}
+            <span className="italic text-[#A4752B]">
+              {' '}{t(`${section}.titleLineTwo`)}
+            </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-xl text-center text-sm leading-7 text-[#637487] sm:text-base sm:leading-8">
-            Beyond decoration, every motif carries a story,
-            a belief and a cultural memory passed through generations.
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#637487] sm:text-base sm:leading-8">
+            {t(`${section}.description`)}
           </p>
         </motion.div>
 
-        {/* Main editorial display */}
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        {/* Scroll instruction. */}
+        <div className="mb-10 flex flex-col items-center gap-2 text-[#A4752B] sm:mb-14">
+          <span className="text-[10px] font-semibold tracking-[0.25em]">
+            {t(`${section}.scrollInstruction`)}
+          </span>
 
-          {/* Artwork */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="relative flex min-h-[350px] items-center justify-center sm:min-h-[500px] lg:min-h-[580px]"
+          <motion.span
+            animate={{ y: [0, 8, 0] }}
+            transition={{
+              duration: 1.6,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="text-2xl"
+            aria-hidden="true"
           >
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D9A441]/10 blur-[80px]" />
-
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeMotif.id}
-                src={activeMotif.image}
-                alt={activeMotif.name}
-                initial={{ opacity: 0, scale: 0.94, y: 15 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: -10 }}
-                transition={{ duration: 0.45 }}
-                className="relative z-10 max-h-[450px] w-full max-w-[520px] object-contain sm:max-h-[550px] lg:max-h-[600px]"
-              />
-            </AnimatePresence>
-
-            {/* Chinese character watermark */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeMotif.character}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.06 }}
-                exit={{ opacity: 0 }}
-                className="pointer-events-none absolute right-3 top-0 font-serif text-[100px] sm:right-10 sm:text-[160px] lg:text-[200px]"
-              >
-                {activeMotif.character}
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Cultural description */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="relative"
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeMotif.id}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35 }}
-              >
-                <p className="text-xs tracking-[0.22em] text-[#A4752B]">
-                  CULTURAL SYMBOL
-                </p>
-
-                <div className="mt-5 flex items-start gap-4">
-                  <h3 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
-                    {activeMotif.name}
-                  </h3>
-
-                  <span className="mt-2 font-serif text-3xl text-[#B88637]/70 sm:text-4xl">
-                    {activeMotif.character}
-                  </span>
-                </div>
-
-                <p className="mt-4 text-sm font-medium tracking-wide text-[#A4752B]">
-                  {activeMotif.subtitle}
-                </p>
-
-                <div className="my-8 h-px w-24 bg-[#C9A66B]" />
-
-                <p className="max-w-xl text-base leading-8 text-[#53677C] sm:text-lg sm:leading-9">
-                  {activeMotif.description}
-                </p>
-
-                <div className="mt-8">
-                  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A4752B]">
-                    SYMBOLIC MEANING
-                  </p>
-
-                  <p className="mt-3 font-serif text-lg italic text-[#122E49] sm:text-xl">
-                    {activeMotif.meaning}
-                  </p>
-                </div>
-
-                <div className="mt-10 flex items-center gap-3">
-                  <span className="text-xs tracking-[0.15em] text-[#637487]">
-                    CHINESE CERAMIC HERITAGE
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
+            ↓
+          </motion.span>
         </div>
 
-        {/* Horizontal motif selector */}
-        <div className="mt-12 border-t border-[#D9C9AA]/70 pt-8 sm:mt-16 sm:pt-10">
+        {/* Responsive card stack. */}
+        <div className="relative">
+          {motifs.map((motif, index) => {
+            const translationKey = `${section}.motifs.${motif.id}`
 
-          <p className="mb-6 text-center text-[10px] font-semibold tracking-[0.22em] text-[#A4752B]">
-            EXPLORE THE SYMBOLS
-          </p>
+            return (
+              <motion.article
+                key={motif.id}
+                initial={{ opacity: 0, y: 35 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.65 }}
+                style={{
+                  zIndex: index + 1,
+                  backgroundColor: motif.background,
+                  color: motif.foreground,
+                }}
+                className="
+                  relative mx-auto mb-8
+                  flex h-auto min-h-0 w-full max-w-[1240px]
+                  flex-col overflow-hidden rounded-xl
+                  shadow-[0_18px_55px_rgba(18,46,73,0.13)]
 
-          <div className="flex justify-center gap-5 overflow-x-auto pb-4 scrollbar-hide sm:gap-8">
+                  lg:sticky lg:top-[12vh]
+                  lg:mb-[14vh]
+                  lg:h-[76vh] lg:min-h-[560px]
+                  lg:flex-row lg:items-center lg:gap-10
+                "
+              >
+                {/* Left side: Translated cultural information. */}
+                <div className="
+                  relative z-10 flex w-full flex-col justify-center
+                  px-5 py-7
+                  sm:px-9 sm:py-9
+                  lg:flex-1 lg:px-12 lg:py-12
+                  xl:px-14
+                ">
 
-            {motifs.map((motif, index) => {
-              const selected = activeMotif.id === motif.id
-
-              return (
-                <button
-                  key={motif.id}
-                  onClick={() => setActiveMotif(motif)}
-                  className="group relative flex min-w-[145px] items-center gap-3 text-left sm:min-w-[190px] sm:gap-4"
-                >
-                  <motion.div
-                    animate={{
-                      scale: selected ? 1.05 : 1,
-                    }}
-                    transition={{ duration: 0.3 }}
-                    className="relative flex h-[70px] w-[70px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EDE5D5] sm:h-[90px] sm:w-[90px]"
+                  {/* Card identification. */}
+                  <div
+                    className="
+                      mb-4 flex flex-wrap items-center gap-3
+                      text-[9px] font-semibold tracking-[0.2em]
+                      sm:text-xs sm:tracking-[0.25em]
+                      lg:mb-5
+                    "
+                    style={{ color: motif.accent }}
                   >
-                    <img
-                      src={motif.selectorImage}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover mix-blend-multiply"
-                    />
-                  </motion.div>
-
-                  <div className="min-w-0">
-                    <p
-                      className={`font-serif text-base transition-colors sm:text-lg ${
-                        selected
-                          ? 'text-[#A4752B]'
-                          : 'text-[#122E49] group-hover:text-[#A4752B]'
-                      }`}
-                    >
-                      {motif.name}
-                    </p>
-
-                    <p className="mt-1 text-xs text-[#637487]">
-                      {motif.subtitle}
-                    </p>
+                    <span>{t(`${section}.heritageLabel`)}</span>
+                    <span className="h-px w-6 bg-current" />
+                    <span>{String(index + 1).padStart(2, '0')}</span>
                   </div>
 
-                  {selected && (
-                    <motion.span
-                      layoutId="motif-active-indicator"
-                      className="absolute -bottom-4 left-0 right-0 h-[2px] bg-[#B88637]"
-                    />
-                  )}
+                  {/* Motif title. */}
+                  <h3 className="
+                    font-serif font-medium leading-tight
+                    text-3xl sm:text-4xl md:text-5xl
+                    lg:text-5xl xl:text-6xl
+                  ">
+                    {t(`${translationKey}.name`)}
+                  </h3>
 
-                  {index !== motifs.length - 1 && (
-                    <span className="ml-auto h-10 w-px shrink-0 bg-[#D9C9AA]/70" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+                  {/* Motif subtitle. */}
+                  <p
+                    className="mt-2 text-sm font-medium tracking-[0.1em] sm:mt-3 sm:text-base"
+                    style={{ color: motif.accent }}
+                  >
+                    {t(`${translationKey}.subtitle`)}
+                  </p>
+
+                  {/* Decorative divider. */}
+                  <div
+                    className="my-5 h-px w-14 sm:my-7 sm:w-16"
+                    style={{ backgroundColor: motif.accent }}
+                  />
+
+                  {/* Cultural description. */}
+                  <p className="
+                    max-w-xl text-[13px] leading-7 opacity-85
+                    sm:text-base sm:leading-8
+                    lg:text-[15px] xl:text-[17px]
+                  ">
+                    {t(`${translationKey}.description`)}
+                  </p>
+
+                  {/* Symbolic meaning. */}
+                  <div className="mt-5 sm:mt-7">
+                    <p
+                      className="text-[9px] font-semibold tracking-[0.2em] sm:text-[10px]"
+                      style={{ color: motif.accent }}
+                    >
+                      {t(`${section}.symbolicMeaning`)}
+                    </p>
+
+                    <p className="mt-2 font-serif text-base italic sm:text-lg">
+                      {t(`${translationKey}.meaning`)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right side: Original transparent PNG artwork. */}
+                <div className="
+                  relative flex h-[230px] w-full shrink-0
+                  items-center justify-center
+                  px-6 pb-7
+                  sm:h-[320px] sm:px-10 sm:pb-10
+                  md:h-[380px]
+                  lg:h-full lg:w-auto lg:flex-1
+                  lg:px-8 lg:py-10
+                  xl:px-10
+                ">
+                  <img
+                    src={motif.image}
+                    alt={`${t(`${translationKey}.name`)} ceramic artwork`}
+                    loading="lazy"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </motion.article>
+            )
+          })}
         </div>
-
       </div>
     </section>
   )
