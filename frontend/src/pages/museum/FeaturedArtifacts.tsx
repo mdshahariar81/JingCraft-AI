@@ -1,9 +1,11 @@
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const artifacts = [
   {
     id: '01',
+    translationKey: 'porcelain',
     name: 'The Art of Porcelain',
     subtitle: 'Blue & White Masterpiece',
     dynasty: 'Ming Dynasty',
@@ -17,6 +19,7 @@ const artifacts = [
   },
   {
     id: '02',
+    translationKey: 'celadon',
     name: 'The Serenity of Celadon',
     subtitle: 'The Beauty of Simplicity',
     dynasty: 'Song Dynasty',
@@ -30,6 +33,7 @@ const artifacts = [
   },
   {
     id: '03',
+    translationKey: 'horse',
     name: 'The Spirit of the Horse',
     subtitle: 'Tang Sancai Sculpture',
     dynasty: 'Tang Dynasty',
@@ -43,6 +47,7 @@ const artifacts = [
   },
   {
     id: '04',
+    translationKey: 'familleRose',
     name: 'The Elegance of Colour',
     subtitle: 'Famille Rose Decorative Jar',
     dynasty: 'Qing Dynasty',
@@ -57,6 +62,7 @@ const artifacts = [
 ]
 
 export default function FeaturedArtifacts() {
+  const { t } = useTranslation()
   const sectionRef = useRef<HTMLElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -79,16 +85,15 @@ export default function FeaturedArtifacts() {
         <header className="relative z-20 mx-auto w-full max-w-[1400px] shrink-0 px-4 pb-5 pt-4 text-center sm:px-8 sm:pb-4 sm:pt-5 md:px-12 md:pt-7 lg:px-20 lg:pb-5 lg:pt-9">
 
           <p className="text-[9px] tracking-[0.16em] text-[#a47a3e] sm:text-[10px] sm:tracking-[0.18em] md:text-xs">
-            THE MUSEUM COLLECTION
+            {t('museumPage.featuredArtifacts.eyebrow')}
           </p>
 
           <h2 className="mt-2 font-serif text-[30px] leading-[1.08] tracking-tight sm:text-4xl md:mt-3 md:text-5xl lg:text-6xl">
-            Featured Artifacts
+            {t('museumPage.featuredArtifacts.title')}
           </h2>
 
           <p className="mx-auto mt-2 max-w-xl text-[12px] leading-[1.6] text-[#718096] sm:text-sm md:mt-3 md:text-base md:leading-7">
-            Discover the stories, craftsmanship and cultural significance
-            behind remarkable ceramic masterpieces.
+            {t('museumPage.featuredArtifacts.description')}
           </p>
 
         </header>
@@ -137,6 +142,7 @@ function ArtifactSlide({
   index: number
   progress: ReturnType<typeof useScroll>['scrollYProgress']
 }) {
+  const { t } = useTranslation()
   const start = index * 0.25
 
   const opacity = useTransform(
@@ -187,7 +193,7 @@ function ArtifactSlide({
 
         <motion.img
           src={artifact.image}
-          alt={artifact.name}
+          alt={t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.name`)}
           className="relative z-10 h-[82%] w-[88%] object-contain sm:h-[85%] sm:w-[85%] lg:h-[78%] lg:w-[90%]"
           style={{ scale }}
           draggable={false}
@@ -198,7 +204,7 @@ function ArtifactSlide({
         <div className="absolute bottom-1 z-20 sm:bottom-3 lg:bottom-[8%]">
 
           <span className="inline-block border border-[#d9c9a8] bg-[#f5f1e7]/90 px-3 py-1.5 text-[8px] tracking-[0.16em] text-[#a47a3e] sm:text-[9px]">
-            CERAMIC HERITAGE
+            {t('museumPage.featuredArtifacts.artworkLabel')}
           </span>
 
         </div>
@@ -217,7 +223,7 @@ function ArtifactSlide({
         <div className="mb-2 sm:mb-3 lg:mb-5">
 
           <span className="text-[9px] tracking-[0.14em] text-[#a47a3e] sm:text-xs">
-            {artifact.label}
+            {t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.label`)}
           </span>
 
         </div>
@@ -225,19 +231,19 @@ function ArtifactSlide({
         {/* Subtitle */}
 
         <span className="text-[10px] leading-5 tracking-[0.04em] text-[#8b9aaa] sm:text-xs lg:text-sm">
-          {artifact.subtitle}
+          {t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.subtitle`)}
         </span>
 
         {/* Title */}
 
         <h3 className="mt-1 font-serif text-[25px] leading-[1.12] tracking-tight sm:text-3xl md:text-4xl lg:mt-3 lg:text-5xl">
-          {artifact.name}
+          {t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.name`)}
         </h3>
 
         {/* Dynasty */}
 
         <p className="mt-2 text-[12px] text-[#b58b4c] sm:text-xs lg:mt-3 lg:text-sm">
-          {artifact.dynasty}
+          {t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.dynasty`)}
         </p>
 
         {/* Description label */}
@@ -245,7 +251,7 @@ function ArtifactSlide({
         <div className="mt-4 sm:mt-5 lg:mt-7">
 
           <span className="text-[9px] tracking-[0.16em] text-[#a47a3e] sm:text-xs">
-            A CLOSER LOOK
+            {t('museumPage.featuredArtifacts.closerLook')}
           </span>
 
         </div>
@@ -253,7 +259,7 @@ function ArtifactSlide({
         {/* Description */}
 
         <p className="mt-2 max-w-lg text-[12px] leading-[1.65] text-[#718096] sm:text-sm sm:leading-6 lg:mt-4 lg:text-base lg:leading-8">
-          {artifact.description}
+          {t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.description`)}
         </p>
 
         {/* Metadata */}
@@ -261,18 +267,18 @@ function ArtifactSlide({
         <div className="mt-4 grid grid-cols-[0.85fr_1.35fr_0.8fr] gap-3 border-t border-[#d9c9a8]/70 pt-4 sm:mt-5 sm:gap-4 sm:pt-4 lg:mt-7 lg:gap-5 lg:pt-6">
 
           <Metadata
-            label="PERIOD"
-            value={artifact.period}
+            label={t("museumPage.featuredArtifacts.metadata.period")}
+            value={t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.period`)}
           />
 
           <Metadata
-            label="TECHNIQUE"
-            value={artifact.technique}
+            label={t("museumPage.featuredArtifacts.metadata.technique")}
+            value={t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.technique`)}
           />
 
           <Metadata
-            label="MATERIAL"
-            value={artifact.material}
+            label={t("museumPage.featuredArtifacts.metadata.material")}
+            value={t(`museumPage.featuredArtifacts.items.${artifact.translationKey}.material`)}
           />
 
         </div>

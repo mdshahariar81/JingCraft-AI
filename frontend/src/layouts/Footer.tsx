@@ -59,15 +59,14 @@ function Footer() {
             </p>
 
             <p className="max-w-sm text-sm leading-7 text-[#AEBFD2]">
-              Exploring Chinese ceramic heritage through digital
-              experiences and AI-assisted creativity.
+              {t('footer.brandDescription')}
             </p>
           </div>
 
           {/* Navigation */}
           <div className="flex flex-col items-center lg:items-start">
             <h3 className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#D7C49B]">
-              Explore
+              {t('footer.exploreTitle')}
             </h3>
 
             <ul className="space-y-4 text-center lg:text-left">
@@ -92,19 +91,17 @@ function Footer() {
           {/* Mission */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <h3 className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#D7C49B]">
-              Our Vision
+              {t('footer.visionTitle')}
             </h3>
 
             <p className="max-w-sm text-sm leading-7 text-[#C1CDDB]">
-              Connecting traditional Chinese craftsmanship with
-              modern digital technology to make cultural heritage
-              more accessible to the world.
+              {t('footer.visionDescription')}
             </p>
 
             <div className="mt-7 flex items-center justify-center gap-2 lg:justify-start">
 
               <span className="text-xs tracking-wide text-[#AEBFD2]">
-                PRESERVING HERITAGE · INSPIRING INNOVATION
+                {t('footer.signature')}
               </span>
             </div>
           </div>
@@ -117,7 +114,7 @@ function Footer() {
           <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:items-center lg:justify-between lg:text-left">
 
             <p className="text-xs text-[#AEBFD2]">
-              © {currentYear} JingCraft AI. All rights reserved.
+              {t('footer.copyright', { year: currentYear })}
             </p>
 
             <button
@@ -125,7 +122,7 @@ function Footer() {
               onClick={scrollToTop}
               className="group inline-flex w-fit items-center justify-center gap-3 rounded-full border border-white/20 px-6 py-3 text-xs font-medium text-white transition-all duration-300 hover:border-[#B69A62] hover:bg-[#B69A62] hover:text-[#142B49]"
             >
-              Back to top
+              {t('footer.backToTop')}
 
               <ArrowUp
                 size={15}

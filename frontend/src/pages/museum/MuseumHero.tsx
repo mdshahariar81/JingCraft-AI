@@ -1,10 +1,12 @@
+
 import { Suspense, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Environment, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { Layers3, Sparkles, Box } from 'lucide-react'
+import { Layers3, Palette, Box } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 // ==========================================
 // 3D CERAMIC MODEL
@@ -45,8 +47,10 @@ function CeramicModel() {
 // ==========================================
 
 function ModelViewer() {
+  const { t } = useTranslation()
+
   return (
-    <div className="relative mx-auto h-[280px] w-full max-w-[420px] sm:h-[360px] lg:h-[460px] lg:max-w-none">
+    <div className="relative mx-auto h-[300px] w-full max-w-[360px] sm:h-[380px] sm:max-w-[440px] lg:h-[460px] lg:max-w-[520px] xl:h-[500px]">
 
       {/* Animated Circular Background */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -125,7 +129,7 @@ function ModelViewer() {
 
       {/* 360 Degree Label */}
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 text-center text-[8px] tracking-[0.2em] text-white/40 sm:bottom-3 sm:text-[9px] lg:bottom-4">
-        360° VISUAL EXPLORATION
+        {t('museumPage.viewerLabel')}
       </div>
 
     </div>
@@ -137,29 +141,26 @@ function ModelViewer() {
 // ==========================================
 
 export default function MuseumHero() {
+  const { t } = useTranslation()
+
   return (
-    <section className="relative overflow-hidden bg-[#0B1F33] text-white">
+    <section className="relative flex min-h-[calc(100svh-80px)] items-center overflow-hidden bg-[#0B1F33] text-white">
 
       {/* Background Atmosphere */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,rgba(45,88,120,0.35),transparent_55%)]" />
 
-      {/* Background Divider */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.04]">
-        <div className="h-full w-full bg-[linear-gradient(90deg,transparent_49.9%,rgba(255,255,255,0.3)_50%,transparent_50.1%)]" />
-      </div>
-
       {/* Hero Container */}
-      <div className="relative mx-auto max-w-[1440px] px-5 py-5 sm:px-10 sm:py-7 lg:px-16 lg:py-8">
+      <div className="relative mx-auto flex w-full max-w-[1440px] items-center px-5 py-8 sm:px-10 sm:py-10 lg:min-h-[calc(100svh-80px)] lg:px-16 lg:py-12">
 
         {/* Main Layout */}
-        <div className="grid items-center gap-2 lg:grid-cols-2 lg:gap-8">
+        <div className="grid w-full items-center gap-5 sm:gap-8 lg:grid-cols-2 lg:gap-12">
 
           {/* 3D MODEL */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1 }}
-            className="relative order-1 lg:order-2"
+            className="relative order-1 mx-auto w-full lg:order-2"
           >
             <ModelViewer />
           </motion.div>
@@ -176,7 +177,7 @@ export default function MuseumHero() {
             <div className="mb-4 flex items-center justify-center sm:mb-6 lg:justify-start">
 
               <span className="text-[10px] font-semibold tracking-[0.2em] text-[#D9A441] sm:text-xs sm:tracking-[0.24em]">
-                THE DIGITAL CERAMIC MUSEUM
+                {t('museumPage.heroEyebrow')}
               </span>
 
             </div>
@@ -184,22 +185,19 @@ export default function MuseumHero() {
             {/* Heading */}
             <h1 className="font-serif text-3xl leading-[1.15] tracking-tight text-[#F5F2E9] sm:text-5xl md:text-6xl lg:text-[68px]">
 
-              Explore the World of
+              {t('museumPage.heroTitleLineOne')}
 
               <br />
 
               <span className="text-[#F5F2E9]">
-                Chinese Ceramics
+                {t('museumPage.heroTitleLineTwo')}
               </span>
 
             </h1>
 
             {/* Description */}
             <p className="mx-auto mt-4 max-w-[520px] text-sm leading-7 text-[#B7C7D7] sm:mt-6 sm:text-base sm:leading-8 lg:mx-0">
-
-              A digital museum that brings China's ceramic heritage to life
-              through interactive exploration, 3D visualization, and AI creativity.
-
+              {t('museumPage.heroDescription')}
             </p>
 
             {/* Buttons */}
@@ -209,14 +207,14 @@ export default function MuseumHero() {
                 to="/heritage"
                 className="flex flex-1 items-center justify-center rounded-lg bg-[#D9A441] px-3 py-3.5 text-center text-xs font-semibold text-white transition-all duration-300 hover:bg-[#E7B85D] sm:flex-none sm:px-6 sm:py-4 sm:text-sm"
               >
-                Enter the Museum
+                {t('museumPage.enterMuseumButton')}
               </Link>
 
               <Link
                 to="/design-studio"
                 className="flex flex-1 items-center justify-center rounded-lg border border-[#D9A441]/60 px-3 py-3.5 text-center text-xs font-medium text-[#F5F2E9] transition-all duration-300 hover:bg-[#D9A441]/10 sm:flex-none sm:px-6 sm:py-4 sm:text-sm"
               >
-                AI Design Studio
+                {t('museumPage.designStudioButton')}
               </Link>
 
             </div>
@@ -224,10 +222,10 @@ export default function MuseumHero() {
             {/* Feature Strip */}
             <div className="mt-6 border-t border-white/10 pt-4 sm:mt-8 sm:pt-5">
 
-              <div className="grid grid-cols-3 gap-2 text-left sm:gap-4">
+              <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-3 sm:gap-3 lg:gap-4">
 
                 {/* Feature 1 */}
-                <div className="flex items-start justify-center gap-2 sm:gap-3 lg:justify-start">
+                <div className="flex items-center justify-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-col sm:items-center sm:justify-center sm:gap-2 sm:p-3 lg:flex-row lg:items-start lg:justify-start lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
 
                   <Box
                     className="mt-1 shrink-0 text-[#D9A441]"
@@ -235,19 +233,19 @@ export default function MuseumHero() {
                   />
 
                   <div>
-                    <p className="text-[10px] font-semibold text-white sm:text-xs">
-                      3D Exploration
+                    <p className="text-xs font-semibold leading-5 text-white sm:text-xs">
+                      {t('museumPage.feature3dTitle')}
                     </p>
 
-                    <p className="mt-1 text-[9px] leading-4 text-white/50 sm:text-[10px] sm:leading-5">
-                      Interact with artifacts
+                    <p className="mt-0.5 text-[11px] leading-5 text-white/55 sm:text-[10px] sm:leading-5">
+                      {t('museumPage.feature3dDescription')}
                     </p>
                   </div>
 
                 </div>
 
                 {/* Feature 2 */}
-                <div className="flex items-start justify-center gap-2 sm:gap-3 lg:justify-start">
+                <div className="flex items-center justify-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-col sm:items-center sm:justify-center sm:gap-2 sm:p-3 lg:flex-row lg:items-start lg:justify-start lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
 
                   <Layers3
                     className="mt-1 shrink-0 text-[#D9A441]"
@@ -255,32 +253,32 @@ export default function MuseumHero() {
                   />
 
                   <div>
-                    <p className="text-[10px] font-semibold text-white sm:text-xs">
-                      Cultural Stories
+                    <p className="text-xs font-semibold leading-5 text-white sm:text-xs">
+                      {t('museumPage.featureStoriesTitle')}
                     </p>
 
-                    <p className="mt-1 text-[9px] leading-4 text-white/50 sm:text-[10px] sm:leading-5">
-                      History & meanings
+                    <p className="mt-0.5 text-[11px] leading-5 text-white/55 sm:text-[10px] sm:leading-5">
+                      {t('museumPage.featureStoriesDescription')}
                     </p>
                   </div>
 
                 </div>
 
                 {/* Feature 3 */}
-                <div className="flex items-start justify-center gap-2 sm:gap-3 lg:justify-start">
+                <div className="flex items-center justify-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:flex-col sm:items-center sm:justify-center sm:gap-2 sm:p-3 lg:flex-row lg:items-start lg:justify-start lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
 
-                  <Sparkles
+                  <Palette
                     className="mt-1 shrink-0 text-[#D9A441]"
                     size={18}
                   />
 
                   <div>
-                    <p className="text-[10px] font-semibold text-white sm:text-xs">
-                      AI Design
+                    <p className="text-xs font-semibold leading-5 text-white sm:text-xs">
+                      {t('museumPage.featureAiTitle')}
                     </p>
 
-                    <p className="mt-1 text-[9px] leading-4 text-white/50 sm:text-[10px] sm:leading-5">
-                      Create with tradition
+                    <p className="mt-0.5 text-[11px] leading-5 text-white/55 sm:text-[10px] sm:leading-5">
+                      {t('museumPage.featureAiDescription')}
                     </p>
                   </div>
 
@@ -295,14 +293,14 @@ export default function MuseumHero() {
         </div>
 
         {/* Scroll Indicator */}
-        <div className="mt-3 hidden flex-col items-center gap-1.5 text-white/50 lg:flex">
+        <div className="pointer-events-none absolute bottom-4 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-white/50 lg:flex">
 
           <div className="flex h-8 w-6 items-center justify-center rounded-full border border-white/30">
             <div className="h-2 w-1 animate-bounce rounded-full bg-white/70" />
           </div>
 
           <span className="text-[10px] tracking-widest">
-            SCROLL TO EXPLORE
+            {t('museumPage.scrollLabel')}
           </span>
 
         </div>

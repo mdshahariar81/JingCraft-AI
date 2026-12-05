@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const eras = [
   {
@@ -59,6 +60,7 @@ const eras = [
 ]
 
 export default function JourneyThroughTime() {
+  const { t } = useTranslation()
   const timelineRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -67,6 +69,20 @@ export default function JourneyThroughTime() {
   })
 
   const lineProgress = useTransform(scrollYProgress, [0, 1], [0, 1])
+
+  const eraKeys = ['origins', 'bronze', 'han', 'tang', 'song', 'imperial'] as const
+
+  const localizedEras = eras.map((era, index) => {
+    const key = eraKeys[index]
+    const prefix = `museumPage.journey.eras.${key}`
+
+    return {
+      ...era,
+      title: t(`${prefix}.title`),
+      subtitle: t(`${prefix}.subtitle`),
+      description: t(`${prefix}.description`),
+    }
+  })
 
   return (
     <section
@@ -88,18 +104,16 @@ export default function JourneyThroughTime() {
         >
           <div className="mb-5 flex items-center justify-center gap-3">
             <span className="text-[10px] tracking-[0.25em] text-[#D9A441] sm:text-xs">
-              A HISTORY OF ART & CULTURE
+              {t('museumPage.journey.eyebrow')}
             </span>
           </div>
 
           <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-7xl">
-            Journey Through Time
+            {t('museumPage.journey.title')}
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#B7C7D7]/80 sm:mt-7 sm:text-base sm:leading-8">
-            Travel through thousands of years of Chinese ceramic history,
-            from the earliest clay vessels to the extraordinary
-            masterpieces of imperial China.
+            {t('museumPage.journey.description')}
           </p>
         </motion.div>
 
@@ -120,7 +134,7 @@ export default function JourneyThroughTime() {
 
           <div className="space-y-24 sm:space-y-32 lg:space-y-40">
 
-            {eras.map((era) => (
+            {localizedEras.map((era) => (
               <TimelineItem key={era.title} era={era} />
             ))}
 
@@ -138,11 +152,11 @@ export default function JourneyThroughTime() {
           <div className="mx-auto mb-6 h-px w-12 bg-[#D9A441]/50" />
 
           <p className="font-serif text-xl italic leading-relaxed text-[#D9A441]/90 sm:text-2xl lg:text-3xl">
-            Thousands of years, shaped by human hands.
+            {t('museumPage.journey.closing')}
           </p>
 
           <p className="mt-5 text-[9px] tracking-[0.25em] text-white/40 sm:text-xs">
-            CHINESE CERAMIC HERITAGE
+            {t('museumPage.journey.closingLabel')}
           </p>
         </motion.div>
 

@@ -4,6 +4,7 @@
     "name": "JingCraft AI",
     "tagline": "让传统与创新相遇"
   },
+
   "navigation": {
     "home": "首页",
     "museum": "虚拟博物馆",
@@ -12,15 +13,18 @@
     "about": "关于我们",
     "contact": "联系我们"
   },
+
   "actions": {
     "exploreMuseum": "探索博物馆",
     "enterStudio": "进入设计工作室",
     "learnMore": "了解更多"
   },
+
   "language": {
     "english": "English",
     "chinese": "中文"
   },
+
   "home": {
     "eyebrow": "中国陶瓷艺术之美",
     "title": "让传统与创新相遇",
@@ -30,12 +34,14 @@
     "visualLabel": "传承千年的匠心艺术",
     "visualCaption": "灵感源自数百年的瓷器艺术"
   },
+
   "featured": {
     "eyebrow": "探索中国陶瓷文化",
     "title": "瓷韵千年，匠心传承",
     "description": "探索中国经典陶瓷艺术背后的工艺、技法与文化故事。",
     "viewAll": "探索虚拟博物馆",
     "discover": "探索藏品",
+
     "items": {
       "blueWhite": {
         "name": "青花瓷",
@@ -43,12 +49,14 @@
         "period": "明代与清代",
         "description": "以纯白瓷胎为底，绘以优雅的钴蓝纹饰，展现历久弥新的艺术之美。"
       },
+
       "celadon": {
         "name": "青瓷",
         "chineseName": "Celadon",
         "period": "宋代",
         "description": "温润如玉的青绿色釉面与优雅造型，体现含蓄而和谐的东方美学。"
       },
+
       "familleRose": {
         "name": "粉彩瓷",
         "chineseName": "Famille Rose",
@@ -57,6 +65,7 @@
       }
     }
   },
+
   "museumPreview": {
     "eyebrow": "沉浸式文化体验",
     "title": "走进中国瓷器的艺术世界",
@@ -65,21 +74,25 @@
     "artifactLabel": "3D 藏品预览",
     "artifactName": "青花瓷",
     "loading": "正在加载 3D 体验...",
+
     "highlights": {
       "history": {
         "title": "穿越历史",
         "description": "探索中国陶瓷文化数百年来的历史故事。"
       },
+
       "craftsmanship": {
         "title": "传统制瓷工艺",
         "description": "了解中国瓷器艺术背后的传统技艺。"
       },
+
       "artistry": {
         "title": "永恒的艺术之美",
         "description": "感受中国陶瓷纹饰、造型与优雅之美。"
       }
     }
   },
+
   "designPreview": {
     "eyebrow": "人工智能创意设计",
     "title": "传统启迪灵感，创意定义未来",
@@ -92,11 +105,13 @@
     "previewTitle": "传统与创意的融合",
     "previewCaption": "灵感源自中国传统瓷器艺术"
   },
+
   "heritageJourney": {
     "eyebrow": "穿越千年的陶瓷之旅",
     "title": "千年传承，成就陶瓷艺术之美",
     "description": "探索一代代中国工匠如何创造并传承世界闻名的陶瓷艺术。",
     "explore": "探索中国文化遗产",
+
     "periods": {
       "tang": {
         "period": "618–907",
@@ -104,18 +119,21 @@
         "title": "绚丽多彩的艺术",
         "description": "唐代陶瓷以丰富的器型和绚丽的三彩釉陶而闻名。"
       },
+
       "song": {
         "period": "960–1279",
         "name": "宋代",
         "title": "简约之美",
         "description": "宋代陶瓷以优雅的造型和精致的单色釉闻名，青瓷艺术尤为突出。"
       },
+
       "ming": {
         "period": "1368–1644",
         "name": "明代",
         "title": "青花瓷的辉煌",
         "description": "青花瓷工艺蓬勃发展，成为中国最具代表性的陶瓷艺术之一。"
       },
+
       "qing": {
         "period": "1644–1912",
         "name": "清代",
@@ -124,6 +142,7 @@
       }
     }
   },
+
   "finalCta": {
     "eyebrow": "开启你的探索之旅",
     "title": "探索中国陶瓷艺术之美",
@@ -131,7 +150,22 @@
     "museumButton": "探索虚拟博物馆",
     "studioButton": "使用 AI 创作"
   },
+
   "museumPage": {
+    "heroEyebrow": "数字陶瓷博物馆",
+    "heroTitleLineOne": "探索中国陶瓷的艺术世界",
+    "heroTitleLineTwo": "感受千年瓷艺之美",
+    "heroDescription": "通过互动探索、3D 可视化和人工智能创意，感受中国陶瓷文化遗产的独特魅力。",
+    "enterMuseumButton": "进入博物馆",
+    "designStudioButton": "AI 设计工作室",
+    "feature3dTitle": "3D 互动探索",
+    "feature3dDescription": "近距离探索陶瓷珍品",
+    "featureStoriesTitle": "文化故事",
+    "featureStoriesDescription": "了解历史与文化寓意",
+    "featureAiTitle": "AI 创意设计",
+    "featureAiDescription": "融合传统与现代创意",
+    "viewerLabel": "360° 立体视觉探索",
+    "scrollLabel": "向下滚动，继续探索",
     "eyebrow": "数字陶瓷博物馆",
     "title": "探索中国陶瓷艺术的千年传承",
     "description": "探索千年陶瓷艺术、历史珍品以及塑造中国瓷器文化的精湛工艺。",
@@ -147,6 +181,7 @@
     "exploreLabel": "探索",
     "ceramicArt": "中国陶瓷艺术",
     "collectionNumber": "馆藏系列",
+
     "collections": {
       "tang": {
         "name": "唐三彩",
@@ -154,18 +189,21 @@
         "period": "唐代 · 618–907",
         "description": "探索色彩绚丽的唐三彩釉陶，感受唐代陶瓷艺术的丰富与多样。"
       },
+
       "celadon": {
         "name": "宋代青瓷",
         "chineseName": "Song Celadon",
         "period": "宋代 · 960–1279",
         "description": "领略如玉般温润的釉色与优雅器型，感受宋代陶瓷的简约之美。"
       },
+
       "blueWhite": {
         "name": "青花瓷",
         "chineseName": "Blue and White Porcelain",
         "period": "明代 · 1368–1644",
         "description": "探索以钴蓝彩绘装饰的白瓷艺术，感受享誉世界的中国青花瓷之美。"
       },
+
       "familleRose": {
         "name": "粉彩瓷",
         "chineseName": "Famille Rose",
@@ -173,6 +211,7 @@
         "description": "欣赏精致柔和的釉上彩与繁复优雅的装饰艺术，领略清代制瓷工艺。"
       }
     },
+
     "featuredArtifact": {
       "eyebrow": "精选陶瓷珍品",
       "title": "近距离欣赏中国瓷器艺术",
@@ -187,26 +226,31 @@
       "featureThreeTitle": "文化遗产",
       "featureThreeDescription": "中国陶瓷艺术的经典代表之一。"
     },
+
     "craftsmanship": {
       "eyebrow": "制陶艺术",
       "title": "探索中国传统陶瓷制作工艺",
       "description": "了解中国陶瓷制作过程中流传千年的传统技法与精湛工艺。",
+
       "steps": {
         "shaping": {
           "number": "01",
           "title": "塑形",
           "description": "工匠精心塑造原始陶土，为陶瓷艺术作品奠定基础。"
         },
+
         "painting": {
           "number": "02",
           "title": "手工绘画",
           "description": "工匠在陶瓷表面精心绘制传统纹样与装饰图案。"
         },
+
         "glazing": {
           "number": "03",
           "title": "施釉",
           "description": "通过施加釉料，提升陶瓷表面的质感、色彩与光泽。"
         },
+
         "firing": {
           "number": "04",
           "title": "窑炉烧制",
@@ -214,27 +258,203 @@
         }
       }
     },
+
     "culturalStory": {
       "eyebrow": "超越艺术本身",
       "title": "不止于陶瓷艺术",
       "description": "探索中国陶瓷如何融入日常生活、艺术表达，并在世代传承中促进文化交流。",
+
       "stories": {
         "culture": {
           "number": "01",
           "title": "日常生活与文化",
           "description": "陶瓷在中国人的日常生活中扮演着重要角色，从饮茶、用餐到传统文化活动，都留下了陶瓷艺术的印记。"
         },
+
         "craft": {
           "number": "02",
           "title": "艺术与匠心工艺",
           "description": "一代代技艺精湛的工匠不断发展独特的制作技法、器型与装饰传统，共同塑造了中国陶瓷艺术。"
         },
+
         "exchange": {
           "number": "03",
           "title": "全球文化交流",
           "description": "通过历史贸易与文化交流，中国瓷器传播到世界各地，并对不同地区的陶瓷艺术产生了影响。"
         }
       }
+    },
+
+    "curatedCollections": {
+      "title": "精选陶瓷馆藏",
+      "description": "探索历经数百年工艺传承、文化积淀与艺术创新而形成的中国陶瓷经典传统。",
+      "previous": "上一组馆藏",
+      "next": "下一组馆藏",
+      "exploreButton": "探索馆藏",
+
+      "items": {
+        "blueWhite": {
+          "title": "青花瓷",
+          "description": "欣赏洁白瓷胎上绘制的钴蓝色纹饰，感受青花瓷历久弥新的艺术魅力。"
+        },
+
+        "tangSancai": {
+          "title": "唐三彩",
+          "description": "探索色彩绚丽的唐三彩釉陶，感受唐代陶瓷艺术的丰富风格与时代气韵。"
+        },
+
+        "familleRose": {
+          "title": "粉彩瓷",
+          "description": "欣赏柔和细腻的釉上彩、精巧的装饰纹样与典雅精湛的制瓷艺术。"
+        }
+      }
+    },
+
+    "journey": {
+      "eyebrow": "艺术与文化的历史长卷",
+      "title": "穿越时光，探索陶瓷艺术",
+      "description": "踏上跨越数千年的中国陶瓷历史之旅，从最早的陶土器皿，到中国历代宫廷留下的非凡艺术珍品。",
+      "closing": "千年岁月，凝聚匠人之手。",
+      "closingLabel": "中国陶瓷文化遗产",
+
+      "eras": {
+        "origins": {
+          "title": "陶瓷艺术的起源",
+          "subtitle": "新石器时代",
+          "description": "早期中国陶器源于日常生活。手工塑造的器皿、简洁的造型以及初期装饰技法，共同奠定了中国陶瓷艺术传统的基础。"
+        },
+
+        "bronze": {
+          "title": "青铜文化的影响",
+          "subtitle": "商代与周代",
+          "description": "陶瓷器皿逐渐吸收青铜礼器的造型与装饰风格，并随着早期中国文明和精神文化的发展不断演变。"
+        },
+
+        "han": {
+          "title": "釉陶艺术的兴起",
+          "subtitle": "汉代",
+          "description": "烧制技术与施釉工艺不断进步，带来了更加丰富的表面质感、色彩与器型，使陶瓷制作日益精致，并广泛应用于生活之中。"
+        },
+
+        "tang": {
+          "title": "绚丽多彩的黄金时代",
+          "subtitle": "唐代",
+          "description": "唐三彩以鲜明的绿色、琥珀色与乳白色釉彩展现独特魅力。陶瓷艺术也体现了贸易、文化交流与艺术融合所塑造的开放时代。"
+        },
+
+        "song": {
+          "title": "简约含蓄之美",
+          "subtitle": "宋代",
+          "description": "宋代陶瓷崇尚简约、自然质感与含蓄的釉色。青瓷等精湛传统工艺，体现了深厚而优雅的东方美学思想。"
+        },
+
+        "imperial": {
+          "title": "皇家陶瓷艺术珍品",
+          "subtitle": "明代与清代",
+          "description": "青花瓷、精美的彩绘装饰与卓越的制瓷技艺，使中国陶瓷成为享誉世界的艺术瑰宝。"
+        }
+      }
+    },
+
+    "artistryTechniques": {
+      "eyebrow": "陶瓷艺术与制作技艺",
+      "titleLineOne": "探索中国陶瓷背后的",
+      "titleLineTwo": "精湛工艺",
+      "description": "深入了解历史悠久的传统技法，看普通陶土如何蜕变为经久不衰的艺术杰作。",
+      "discoverButton": "探索制作技艺",
+      "closing": "每一件陶瓷杰作，都承载着匠心、技艺与文化传承的故事。",
+
+      "items": {
+        "shaping": {
+          "title": "陶土塑形",
+          "description": "运用传统手工技艺与拉坯技术，将原始陶土塑造成优雅且比例协调的器皿。"
+        },
+
+        "painting": {
+          "title": "手工彩绘",
+          "description": "绘制精致细腻的纹样，展现中国文化、历史底蕴与艺术想象力。"
+        },
+
+        "glazing": {
+          "title": "施釉工艺",
+          "description": "施加精心调制的釉料，赋予陶瓷独特的色彩、质感与持久光泽。"
+        },
+
+        "firing": {
+          "title": "窑炉烧制",
+          "description": "通过精确控制烧制温度，使陶瓷形成最终的强度、色泽与独特质感。"
+        }
+      }
+    },
+
+    "featuredArtifacts": {
+      "eyebrow": "博物馆珍藏",
+      "title": "精选陶瓷珍品",
+      "description": "探索非凡陶瓷杰作背后的历史故事、精湛工艺与文化价值。",
+      "artworkLabel": "陶瓷文化遗产",
+      "closerLook": "细节赏析",
+
+      "metadata": {
+        "period": "年代",
+        "technique": "制作技法",
+        "material": "材质"
+      },
+
+      "items": {
+        "porcelain": {
+          "name": "青花瓷艺术",
+          "subtitle": "青花瓷经典杰作",
+          "dynasty": "明代",
+          "period": "14至17世纪",
+          "technique": "釉下钴蓝彩绘",
+          "material": "瓷器",
+          "description": "青花瓷展现了中国制瓷艺术历久弥新的魅力。细腻的钴蓝笔触在洁白明亮的瓷面上徐徐展开，体现了明代陶瓷艺术的精致与典雅。",
+          "label": "青花瓷"
+        },
+
+        "celadon": {
+          "name": "青瓷的静谧之美",
+          "subtitle": "简约而优雅的艺术",
+          "dynasty": "宋代",
+          "period": "10至13世纪",
+          "technique": "高温釉烧",
+          "material": "炻器",
+          "description": "青瓷以含蓄典雅的气质闻名，将细腻柔和的釉色化为克制而优雅的艺术表达。如玉般温润的表面与精致器型，体现了追求平衡、简约与自然之美的传统。",
+          "label": "青瓷"
+        },
+
+        "horse": {
+          "name": "骏马的精神",
+          "subtitle": "唐三彩陶马",
+          "dynasty": "唐代",
+          "period": "7至9世纪",
+          "technique": "铅釉三彩工艺",
+          "material": "陶器",
+          "description": "唐三彩生动展现了活力、力量与文化交流。三彩陶马体现了一个充满自信与创造力的时代，在当时，马象征着权力、地位与交流。",
+          "label": "唐三彩"
+        },
+
+        "familleRose": {
+          "name": "粉彩瓷的华丽之美",
+          "subtitle": "粉彩装饰瓷罐",
+          "dynasty": "清代",
+          "period": "18至19世纪",
+          "technique": "釉上珐琅彩绘",
+          "material": "瓷器",
+          "description": "繁丽的花卉构图、层次丰富的色彩与精致的珐琅细节，展现了清代瓷器装饰艺术的典雅与精湛，融合了传统工艺、文化寓意与艺术想象。",
+          "label": "粉彩瓷"
+        }
+      }
     }
+  },
+
+  "footer": {
+    "brandDescription": "通过数字体验与人工智能辅助创意，探索中国陶瓷文化遗产。",
+    "exploreTitle": "探索",
+    "visionTitle": "我们的愿景",
+    "visionDescription": "将中国传统工艺与现代数字技术相结合，让世界各地的人们都能更便捷地了解和体验文化遗产。",
+    "signature": "传承文化 · 启迪创新",
+    "copyright": "© {{year}} JingCraft AI。保留所有权利。",
+    "backToTop": "返回顶部"
   }
 }

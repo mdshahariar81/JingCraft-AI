@@ -4,6 +4,7 @@
     "name": "JingCraft AI",
     "tagline": "Where Heritage Meets Innovation"
   },
+
   "navigation": {
     "home": "Home",
     "museum": "Virtual Museum",
@@ -12,15 +13,18 @@
     "about": "About",
     "contact": "Contact"
   },
+
   "actions": {
     "exploreMuseum": "Explore Museum",
     "enterStudio": "Enter Design Studio",
     "learnMore": "Learn More"
   },
+
   "language": {
     "english": "English",
     "chinese": "中文"
   },
+
   "home": {
     "eyebrow": "THE ART OF CHINESE CERAMICS",
     "title": "Where Heritage Meets Innovation",
@@ -30,12 +34,14 @@
     "visualLabel": "A LEGACY OF CRAFTSMANSHIP",
     "visualCaption": "Inspired by centuries of porcelain artistry"
   },
+
   "featured": {
     "eyebrow": "EXPLORE OUR HERITAGE",
     "title": "A Legacy Crafted in Porcelain",
     "description": "Discover the artistry, techniques, and cultural stories behind China's most celebrated ceramic traditions.",
     "viewAll": "Explore the Museum",
     "discover": "Discover Collection",
+
     "items": {
       "blueWhite": {
         "name": "Blue and White Porcelain",
@@ -43,12 +49,14 @@
         "period": "Ming & Qing Dynasties",
         "description": "Elegant cobalt-blue designs painted on pure white porcelain, celebrated for their timeless beauty."
       },
+
       "celadon": {
         "name": "Celadon",
         "chineseName": "青瓷",
         "period": "Song Dynasty",
         "description": "Subtle jade-green glazes and refined forms that embody harmony and understated elegance."
       },
+
       "familleRose": {
         "name": "Famille Rose",
         "chineseName": "粉彩瓷",
@@ -57,6 +65,7 @@
       }
     }
   },
+
   "museumPreview": {
     "eyebrow": "AN IMMERSIVE CULTURAL EXPERIENCE",
     "title": "Step Into the World of Chinese Porcelain",
@@ -65,21 +74,25 @@
     "artifactLabel": "3D ARTIFACT PREVIEW",
     "artifactName": "Blue and White Porcelain",
     "loading": "Preparing your 3D experience...",
+
     "highlights": {
       "history": {
         "title": "A Journey Through History",
         "description": "Discover the stories behind centuries of Chinese ceramic heritage."
       },
+
       "craftsmanship": {
         "title": "Traditional Craftsmanship",
         "description": "Explore the techniques and skills behind porcelain artistry."
       },
+
       "artistry": {
         "title": "Timeless Artistic Beauty",
         "description": "Experience the patterns, forms, and elegance of Chinese ceramics."
       }
     }
   },
+
   "designPreview": {
     "eyebrow": "AI-POWERED CREATIVITY",
     "title": "Tradition Inspires. Your Creativity Defines.",
@@ -92,11 +105,13 @@
     "previewTitle": "A Fusion of Heritage & Creativity",
     "previewCaption": "Inspired by traditional Chinese porcelain"
   },
+
   "heritageJourney": {
     "eyebrow": "A JOURNEY THROUGH TIME",
     "title": "Thousands of Years of Ceramic Excellence",
     "description": "Discover how generations of Chinese artisans shaped one of the world's most celebrated ceramic traditions.",
     "explore": "Explore Cultural Heritage",
+
     "periods": {
       "tang": {
         "period": "618–907",
@@ -104,18 +119,21 @@
         "title": "A World of Color",
         "description": "Tang ceramics became known for diverse forms and vibrant sancai three-color glazed pottery."
       },
+
       "song": {
         "period": "960–1279",
         "name": "Song Dynasty",
         "title": "The Beauty of Simplicity",
         "description": "Refined forms and elegant monochrome glazes, including celebrated celadon traditions."
       },
+
       "ming": {
         "period": "1368–1644",
         "name": "Ming Dynasty",
         "title": "The Rise of Blue and White",
         "description": "Blue and white porcelain flourished, becoming one of China's most recognizable ceramic traditions."
       },
+
       "qing": {
         "period": "1644–1912",
         "name": "Qing Dynasty",
@@ -124,6 +142,7 @@
       }
     }
   },
+
   "finalCta": {
     "eyebrow": "YOUR JOURNEY STARTS HERE",
     "title": "Discover the Art of Chinese Ceramics",
@@ -131,7 +150,22 @@
     "museumButton": "Explore Virtual Museum",
     "studioButton": "Create with AI"
   },
+
   "museumPage": {
+    "heroEyebrow": "THE DIGITAL CERAMIC MUSEUM",
+    "heroTitleLineOne": "Explore the World of",
+    "heroTitleLineTwo": "Chinese Ceramics",
+    "heroDescription": "A digital museum that brings China's ceramic heritage to life through interactive exploration, 3D visualization, and AI creativity.",
+    "enterMuseumButton": "Enter the Museum",
+    "designStudioButton": "AI Design Studio",
+    "feature3dTitle": "3D Exploration",
+    "feature3dDescription": "Interact with artifacts",
+    "featureStoriesTitle": "Cultural Stories",
+    "featureStoriesDescription": "History & meanings",
+    "featureAiTitle": "AI Design",
+    "featureAiDescription": "Create with tradition",
+    "viewerLabel": "360° VISUAL EXPLORATION",
+    "scrollLabel": "SCROLL TO EXPLORE",
     "eyebrow": "THE DIGITAL CERAMIC MUSEUM",
     "title": "Discover the Legacy of Chinese Ceramics",
     "description": "Explore centuries of ceramic artistry, historical treasures, and the craftsmanship that shaped Chinese porcelain.",
@@ -147,6 +181,7 @@
     "exploreLabel": "EXPLORE",
     "ceramicArt": "Chinese Ceramic Art",
     "collectionNumber": "COLLECTION",
+
     "collections": {
       "tang": {
         "name": "Tang Sancai",
@@ -154,18 +189,21 @@
         "period": "Tang Dynasty · 618–907",
         "description": "Discover vibrant three-colour glazed ceramics that reflect the artistic diversity of the Tang Dynasty."
       },
+
       "celadon": {
         "name": "Song Celadon",
         "chineseName": "宋代青瓷",
         "period": "Song Dynasty · 960–1279",
         "description": "Experience the refined beauty of jade-like glazes and elegant forms from the Song Dynasty."
       },
+
       "blueWhite": {
         "name": "Blue and White Porcelain",
         "chineseName": "青花瓷",
         "period": "Ming Dynasty · 1368–1644",
         "description": "Explore iconic cobalt-blue decorations painted on white porcelain, celebrated around the world."
       },
+
       "familleRose": {
         "name": "Famille Rose",
         "chineseName": "粉彩瓷",
@@ -173,6 +211,7 @@
         "description": "Admire delicate enamel colours and intricate decorative designs from the Qing Dynasty."
       }
     },
+
     "featuredArtifact": {
       "eyebrow": "FEATURED ARTIFACT",
       "title": "A Closer Look at Porcelain Art",
@@ -187,26 +226,31 @@
       "featureThreeTitle": "Cultural Heritage",
       "featureThreeDescription": "An iconic expression of Chinese ceramic artistry."
     },
+
     "craftsmanship": {
       "eyebrow": "THE ART OF MAKING",
       "title": "The Journey of Traditional Ceramic Craftsmanship",
       "description": "Discover the traditional techniques and skilled processes behind the creation of Chinese ceramics.",
+
       "steps": {
         "shaping": {
           "number": "01",
           "title": "Clay Shaping",
           "description": "Raw clay is carefully shaped into forms that provide the foundation for ceramic artistry."
         },
+
         "painting": {
           "number": "02",
           "title": "Hand Painting",
           "description": "Artisans carefully paint traditional motifs and decorative patterns onto ceramic surfaces."
         },
+
         "glazing": {
           "number": "03",
           "title": "Glazing",
           "description": "A glaze layer is applied to enhance the surface, colour, and finish of the ceramic piece."
         },
+
         "firing": {
           "number": "04",
           "title": "Kiln Firing",
@@ -214,27 +258,203 @@
         }
       }
     },
+
     "culturalStory": {
       "eyebrow": "BEYOND THE ARTWORK",
       "title": "More Than a Ceramic Tradition",
       "description": "Discover how Chinese ceramics became part of everyday life, artistic expression, and cultural exchange across generations.",
+
       "stories": {
         "culture": {
           "number": "01",
           "title": "Daily Life & Culture",
           "description": "Ceramics have played an important role in Chinese daily life, from tea drinking and dining to traditional cultural practices."
         },
+
         "craft": {
           "number": "02",
           "title": "Art & Craftsmanship",
           "description": "Generations of skilled artisans developed distinctive techniques, forms, and decorative traditions that shaped Chinese ceramic art."
         },
+
         "exchange": {
           "number": "03",
           "title": "Global Cultural Exchange",
           "description": "Through historical trade and cultural connections, Chinese porcelain reached distant regions and influenced ceramic traditions around the world."
         }
       }
+    },
+
+    "curatedCollections": {
+      "title": "Curated Collections",
+      "description": "Discover remarkable ceramic traditions shaped by centuries of craftsmanship, culture and artistic expression.",
+      "previous": "Previous collections",
+      "next": "Next collections",
+      "exploreButton": "Explore Collection",
+
+      "items": {
+        "blueWhite": {
+          "title": "Blue & White Porcelain",
+          "description": "Discover the timeless beauty of cobalt blue patterns painted on fine white porcelain."
+        },
+
+        "tangSancai": {
+          "title": "Tang Sancai",
+          "description": "Explore the vibrant glazed ceramics that reflect the artistic spirit of the Tang dynasty."
+        },
+
+        "familleRose": {
+          "title": "Famille Rose",
+          "description": "Experience delicate enamel colors, intricate decoration and refined porcelain artistry."
+        }
+      }
+    },
+
+    "journey": {
+      "eyebrow": "A HISTORY OF ART & CULTURE",
+      "title": "Journey Through Time",
+      "description": "Travel through thousands of years of Chinese ceramic history, from the earliest clay vessels to the extraordinary masterpieces of imperial China.",
+      "closing": "Thousands of years, shaped by human hands.",
+      "closingLabel": "CHINESE CERAMIC HERITAGE",
+
+      "eras": {
+        "origins": {
+          "title": "The Origins of Ceramics",
+          "subtitle": "NEOLITHIC PERIOD",
+          "description": "The earliest Chinese pottery emerged from everyday life. Hand-shaped vessels, simple forms and early decorative techniques laid the foundation for a remarkable ceramic tradition."
+        },
+
+        "bronze": {
+          "title": "Bronze Age Influence",
+          "subtitle": "SHANG & ZHOU DYNASTIES",
+          "description": "Ceramic vessels began reflecting the forms and decorative language of bronze ritual objects, evolving alongside spiritual practices and early Chinese civilization."
+        },
+
+        "han": {
+          "title": "The Rise of Glazed Pottery",
+          "subtitle": "HAN DYNASTY",
+          "description": "Advances in firing technology and glazing introduced new surfaces, colours and shapes, making ceramics increasingly sophisticated and widely used."
+        },
+
+        "tang": {
+          "title": "A Golden Age of Colour",
+          "subtitle": "TANG DYNASTY",
+          "description": "Tang sancai brought vibrant green, amber and cream glazes to life. Ceramic art reflected a cosmopolitan world shaped by trade, culture and artistic exchange."
+        },
+
+        "song": {
+          "title": "The Beauty of Simplicity",
+          "subtitle": "SONG DYNASTY",
+          "description": "Song ceramics celebrated restraint, natural textures and subtle glaze tones. Celadon and other refined ceramic traditions embodied a profound aesthetic philosophy."
+        },
+
+        "imperial": {
+          "title": "The Imperial Masterpieces",
+          "subtitle": "MING & QING DYNASTIES",
+          "description": "Blue and white porcelain, intricate enamel decoration and extraordinary craftsmanship transformed Chinese ceramics into internationally celebrated works of art."
+        }
+      }
+    },
+
+    "artistryTechniques": {
+      "eyebrow": "ARTISTRY & TECHNIQUES",
+      "titleLineOne": "The Craftsmanship Behind",
+      "titleLineTwo": "Chinese Ceramics",
+      "description": "A closer look at the time-honoured techniques that transform simple clay into enduring works of art.",
+      "discoverButton": "Discover Technique",
+      "closing": "Every ceramic masterpiece tells a story of patience, skill, and cultural heritage.",
+
+      "items": {
+        "shaping": {
+          "title": "Shaping",
+          "description": "Forming raw clay into elegant and balanced vessels through traditional handcraft and wheel techniques."
+        },
+
+        "painting": {
+          "title": "Hand Painting",
+          "description": "Adding intricate patterns that express culture, history, and artistic imagination."
+        },
+
+        "glazing": {
+          "title": "Glazing",
+          "description": "Applying carefully prepared glaze to create distinctive colours, textures, and a lasting finish."
+        },
+
+        "firing": {
+          "title": "Kiln Firing",
+          "description": "Firing ceramics at carefully controlled temperatures to achieve their final strength, colour, and character."
+        }
+      }
+    },
+
+    "featuredArtifacts": {
+      "eyebrow": "THE MUSEUM COLLECTION",
+      "title": "Featured Artifacts",
+      "description": "Discover the stories, craftsmanship and cultural significance behind remarkable ceramic masterpieces.",
+      "artworkLabel": "CERAMIC HERITAGE",
+      "closerLook": "A CLOSER LOOK",
+
+      "metadata": {
+        "period": "PERIOD",
+        "technique": "TECHNIQUE",
+        "material": "MATERIAL"
+      },
+
+      "items": {
+        "porcelain": {
+          "name": "The Art of Porcelain",
+          "subtitle": "Blue & White Masterpiece",
+          "dynasty": "Ming Dynasty",
+          "period": "14th–17th Century",
+          "technique": "Underglaze cobalt painting",
+          "material": "Porcelain",
+          "description": "A timeless expression of Chinese porcelain artistry. Delicate cobalt brushwork unfolds across a luminous white surface, reflecting the refinement of Ming ceramic traditions.",
+          "label": "BLUE & WHITE"
+        },
+
+        "celadon": {
+          "name": "The Serenity of Celadon",
+          "subtitle": "The Beauty of Simplicity",
+          "dynasty": "Song Dynasty",
+          "period": "10th–13th Century",
+          "technique": "High-fired glaze",
+          "material": "Stoneware",
+          "description": "Admired for its quiet elegance, celadon transforms subtle glaze tones into an art of restraint. Its jade-like surface and refined forms reflect a tradition that celebrates balance, simplicity and natural beauty.",
+          "label": "CELADON"
+        },
+
+        "horse": {
+          "name": "The Spirit of the Horse",
+          "subtitle": "Tang Sancai Sculpture",
+          "dynasty": "Tang Dynasty",
+          "period": "7th–9th Century",
+          "technique": "Three-colour lead glazing",
+          "material": "Ceramic",
+          "description": "A celebration of movement, vitality and cultural exchange. Tang sancai figures capture the confidence and energy of an era when horses symbolized power, prestige and connection.",
+          "label": "TANG SANCAI"
+        },
+
+        "familleRose": {
+          "name": "The Elegance of Colour",
+          "subtitle": "Famille Rose Decorative Jar",
+          "dynasty": "Qing Dynasty",
+          "period": "18th–19th Century",
+          "technique": "Overglaze enamel painting",
+          "material": "Porcelain",
+          "description": "Floral compositions, layered colours and refined enamel details embody the decorative sophistication of Qing porcelain. A harmony of craftsmanship, symbolism and artistic imagination.",
+          "label": "FAMILLE ROSE"
+        }
+      }
     }
+  },
+
+  "footer": {
+    "brandDescription": "Exploring Chinese ceramic heritage through digital experiences and AI-assisted creativity.",
+    "exploreTitle": "Explore",
+    "visionTitle": "Our Vision",
+    "visionDescription": "Connecting traditional Chinese craftsmanship with modern digital technology to make cultural heritage more accessible to the world.",
+    "signature": "PRESERVING HERITAGE · INSPIRING INNOVATION",
+    "copyright": "© {{year}} JingCraft AI. All rights reserved.",
+    "backToTop": "Back to top"
   }
 }
