@@ -1,0 +1,398 @@
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import rateLimit from 'express-rate-limit'
+import { DatabaseSync } from 'node:sqlite'
+import fs from 'node:fs'
+import { randomBytes, createHash } from 'node:crypto'
+import { createAndSendOtp, verifyOtp } from './services/otpService.js'
+import { validatePassword } from './utils/passwordValidator.js'
+
+if (!process.env.JWT_SECRET) {
+  console.error('Missing JWT_SECRET in .env')
+  process.exit(1)
+}
+
+// ---------- Database ----------
+fs.mkdirSync('data', { recursive: true })
+const db = new DatabaseSync('data/jingcraft.db')
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS designs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  motif TEXT NOT NULL,
+  vessel TEXT NOT NULL,
+  palette TEXT NOT NULL,
+  finish TEXT NOT NULL,
+  prompt TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+`)
+
+// ---------- App ----------
+const app = express()
+app.use(cors({ origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',') }))
+app.use(express.json({ limit: '100kb' }))
+
+// ---------- Authentication Rate Limits ----------
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many authentication requests. Please try again later.' },
+})
+
+const otpRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many verification requests. Please try again later.' },
+})
+
+
+const MOTIFS = ['dragon', 'floral', 'cloud', 'lotus', 'bamboo', 'peony']
+const VESSELS = ['vase', 'teacup', 'plate', 'noodleBowl']
+const PALETTES = ['cobalt', 'jade', 'rose', 'gold']
+const FINISHES = ['gloss', 'satin', 'matte']
+
+const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' })
+
+function requireAuth(req, res, next) {
+  const h = req.headers.authorization || ''
+  const token = h.startsWith('Bearer ') ? h.slice(7) : null
+  if (!token) return res.status(401).json({ error: 'Please log in first.' })
+  try {
+    req.userId = jwt.verify(token, process.env.JWT_SECRET).id
+    next()
+  } catch {
+    res.status(401).json({ error: 'Session expired. Please log in again.' })
+  }
+}
+
+app.get('/api/health', (_req, res) => res.json({ ok: true }))
+
+// ---------- Authentication & Email OTP ----------
+
+// Convert OTP service errors into safe API responses.
+function handleOtpError(res, error) {
+  if (error.code === 'OTP_COOLDOWN') {
+    return res.status(429).json({
+      error: error.message,
+      retryAfterSeconds: error.retryAfterSeconds,
+    })
+  }
+
+  console.error('OTP operation failed:', error.message)
+  console.error('OTP runtime diagnostics:', {
+    cwd: process.cwd(),
+    resendApiKeyLoaded: Boolean(process.env.RESEND_API_KEY),
+    emailFromLoaded: Boolean(process.env.EMAIL_FROM),
+    otpSecretLoaded: Boolean(process.env.OTP_SECRET),
+  })
+  return res.status(503).json({
+    error: 'Unable to complete email verification. Please try again later.',
+  })
+}
+
+// Registration: create an unverified account and send an email OTP.
+app.post('/api/auth/register', authRateLimiter, otpRateLimiter, async (req, res) => {
+
+
+  const { name, email, password } = req.body || {}
+
+  // Enforce strong password requirements on the backend.
+  // Never rely only on frontend validation.
+  const passwordErrors = validatePassword(password)
+
+  if (passwordErrors.length > 0) {
+    return res.status(400).json({
+      error: 'Password does not meet security requirements.',
+      details: passwordErrors,
+    })
+  }
+
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'Name is required.' })
+  }
+  if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({ error: 'Valid email required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+
+  try {
+    if (db.prepare('SELECT id FROM users WHERE email = ?').get(normalizedEmail)) {
+      return res.status(409).json({ error: 'Email already registered.' })
+    }
+
+    const info = db.prepare(`
+      INSERT INTO users (name, email, password_hash, email_verified)
+      VALUES (?, ?, ?, 0)
+    `).run(
+      name.trim(),
+      normalizedEmail,
+      bcrypt.hashSync(password, 10)
+    )
+
+    const userId = Number(info.lastInsertRowid)
+
+    try {
+      await createAndSendOtp(db, userId, normalizedEmail, 'registration')
+    } catch (error) {
+      return handleOtpError(res, error)
+    }
+
+    return res.status(202).json({
+      message: 'Verification code sent to your email.',
+      verificationRequired: true,
+      email: normalizedEmail,
+    })
+  } catch (error) {
+    console.error('Registration failed:', error)
+    return res.status(500).json({ error: 'Registration failed.' })
+  }
+})
+
+// Verify registration OTP and activate the account.
+app.post('/api/auth/verify-registration', otpRateLimiter, (req, res) => {
+  const { email, code } = req.body || {}
+
+  if (typeof email !== 'string' || typeof code !== 'string') {
+    return res.status(400).json({ error: 'Email and verification code required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const user = db.prepare('SELECT id, name, email, email_verified FROM users WHERE email = ?')
+    .get(normalizedEmail)
+
+  if (!user) {
+    return res.status(400).json({ error: 'Invalid verification request.' })
+  }
+  if (user.email_verified) {
+    return res.status(409).json({ error: 'Email is already verified. Please log in.' })
+  }
+
+  try {
+    verifyOtp(db, user.id, 'registration', code)
+
+    const verifiedAt = new Date().toISOString()
+    db.prepare(`
+      UPDATE users
+      SET email_verified = 1, email_verified_at = ?
+      WHERE id = ?
+    `).run(verifiedAt, user.id)
+
+    return res.json({
+      message: 'Email verified successfully.',
+      token: signToken(user.id),
+      user: { id: user.id, name: user.name, email: user.email },
+    })
+  } catch (error) {
+    return res.status(400).json({ error: error.message })
+  }
+})
+
+// Login: verify password first, then send a fresh OTP.
+app.post('/api/auth/login', authRateLimiter, otpRateLimiter, async (req, res) => {
+  const { email, password } = req.body || {}
+
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Email and password required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail)
+
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(401).json({ error: 'Incorrect email or password.' })
+  }
+
+  if (!user.email_verified) {
+    return res.status(403).json({
+      error: 'Please verify your email before logging in.',
+      verificationRequired: true,
+    })
+  }
+
+  try {
+    await createAndSendOtp(db, user.id, user.email, 'login')
+
+    return res.status(202).json({
+      message: 'Login verification code sent to your email.',
+      verificationRequired: true,
+      email: user.email,
+    })
+  } catch (error) {
+    return handleOtpError(res, error)
+  }
+})
+
+// Verify login OTP and issue the JWT only after successful verification.
+app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
+  const { email, code } = req.body || {}
+
+  if (typeof email !== 'string' || typeof code !== 'string') {
+    return res.status(400).json({ error: 'Email and verification code required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const user = db.prepare('SELECT id, name, email, email_verified FROM users WHERE email = ?')
+    .get(normalizedEmail)
+
+  if (!user || !user.email_verified) {
+    return res.status(401).json({ error: 'Invalid verification request.' })
+  }
+
+  try {
+    verifyOtp(db, user.id, 'login', code)
+
+    return res.json({
+      message: 'Login successful.',
+      token: signToken(user.id),
+      user: { id: user.id, name: user.name, email: user.email },
+    })
+  } catch (error) {
+    return res.status(400).json({ error: error.message })
+  }
+})
+
+// Resend registration OTP or login OTP.
+// Login resend requires the password again to prevent unauthorized email spam.
+app.post('/api/auth/resend-otp', authRateLimiter, otpRateLimiter, async (req, res) => {
+  const { email, purpose, password } = req.body || {}
+
+  if (typeof email !== 'string' || !['registration', 'login'].includes(purpose)) {
+    return res.status(400).json({ error: 'Valid email and OTP purpose required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail)
+
+  if (!user) {
+    return res.status(400).json({ error: 'Unable to process verification request.' })
+  }
+
+  if (purpose === 'registration' && user.email_verified) {
+    return res.status(409).json({ error: 'Email is already verified. Please log in.' })
+  }
+
+  if (purpose === 'login') {
+    if (typeof password !== 'string' || !bcrypt.compareSync(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Incorrect email or password.' })
+    }
+    if (!user.email_verified) {
+      return res.status(403).json({ error: 'Please verify your email first.' })
+    }
+  }
+
+  try {
+    await createAndSendOtp(db, user.id, user.email, purpose)
+
+    return res.json({
+      message: 'A new verification code has been sent if the request is eligible.',
+      expiresInSeconds: 300,
+      retryAfterSeconds: 60,
+    })
+  } catch (error) {
+    return handleOtpError(res, error)
+  }
+})
+
+// ---------- Current User ----------
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(req.userId)
+  if (!user) return res.status(404).json({ error: 'User not found.' })
+  res.json({ user: { id: user.id, name: user.name, email: user.email } })
+})
+
+// ---------- Designs ----------
+const toDesign = (r) => ({
+  id: String(r.id), name: r.name, motif: r.motif, vessel: r.vessel,
+  palette: r.palette, finish: r.finish, prompt: r.prompt, createdAt: r.created_at,
+})
+
+app.get('/api/designs', requireAuth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM designs WHERE user_id = ? ORDER BY id DESC').all(req.userId)
+  res.json({ designs: rows.map(toDesign) })
+})
+
+app.post('/api/designs', requireAuth, (req, res) => {
+  const { name, motif, vessel = 'vase', palette, finish, prompt = '' } = req.body || {}
+  if (!MOTIFS.includes(motif)) return res.status(400).json({ error: 'Invalid motif.' })
+  if (!VESSELS.includes(vessel)) return res.status(400).json({ error: 'Invalid vessel.' })
+  if (!PALETTES.includes(palette)) return res.status(400).json({ error: 'Invalid palette.' })
+  if (!FINISHES.includes(finish)) return res.status(400).json({ error: 'Invalid finish.' })
+  if (typeof prompt !== 'string' || prompt.length > 120) return res.status(400).json({ error: 'Prompt max 120 characters.' })
+
+  const n = typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : 'Untitled Design'
+  const info = db.prepare('INSERT INTO designs (user_id, name, motif, vessel, palette, finish, prompt) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(req.userId, n, motif, vessel, palette, finish, prompt.trim())
+  const row = db.prepare('SELECT * FROM designs WHERE id = ?').get(Number(info.lastInsertRowid))
+  res.status(201).json({ design: toDesign(row) })
+})
+
+app.delete('/api/designs/:id', requireAuth, (req, res) => {
+  const info = db.prepare('DELETE FROM designs WHERE id = ? AND user_id = ?').run(Number(req.params.id), req.userId)
+  if (info.changes === 0) return res.status(404).json({ error: 'Design not found.' })
+  res.json({ ok: true })
+})
+
+// ---------- AI preview (keyword based, not real generative AI) ----------
+const MOTIF_WORDS = {
+  dragon: ['dragon', 'loong', '龙'],
+  lotus: ['lotus', 'water lily', '莲'],
+  bamboo: ['bamboo', 'panda', '竹'],
+  peony: ['peony', 'royal', '牡丹'],
+  cloud: ['cloud', 'sky', 'wind', '云'],
+  floral: ['flower', 'floral', 'blossom', 'vine', '花'],
+}
+const PALETTE_WORDS = {
+  jade: ['green', 'jade', 'celadon', 'nature'],
+  rose: ['pink', 'rose', 'red', 'soft'],
+  gold: ['gold', 'golden', 'yellow', 'antique'],
+  cobalt: ['blue', 'cobalt', 'navy', 'imperial'],
+}
+const FINISH_WORDS = {
+  matte: ['matte', 'modern', 'quiet', 'flat'],
+  satin: ['satin', 'elegant'],
+  gloss: ['gloss', 'shiny', 'glossy', 'polished'],
+}
+const pick = (text, table, fallback) => {
+  for (const [key, words] of Object.entries(table)) if (words.some((w) => text.includes(w))) return key
+  return fallback
+}
+
+app.post('/api/ai/preview', (req, res) => {
+  const { prompt } = req.body || {}
+  if (typeof prompt !== 'string' || !prompt.trim()) return res.status(400).json({ error: 'Enter a design idea first.' })
+  if (prompt.length > 120) return res.status(400).json({ error: 'Prompt too long (max 120).' })
+  const t = prompt.toLowerCase()
+  res.json({
+    suggestion: {
+      motif: pick(t, MOTIF_WORDS, 'floral'),
+      palette: pick(t, PALETTE_WORDS, 'cobalt'),
+      finish: pick(t, FINISH_WORDS, 'gloss'),
+      prompt: prompt.trim(),
+    },
+  })
+})
+
+app.use((_req, res) => res.status(404).json({ error: 'Not found.' }))
+app.use((err, _req, res, _next) => {
+  console.error(err)
+  res.status(500).json({ error: 'Server error.' })
+})
+
+const port = process.env.PORT || 5000
+app.listen(port, () => console.log(`JingCraft API running on http://localhost:${port}`))
