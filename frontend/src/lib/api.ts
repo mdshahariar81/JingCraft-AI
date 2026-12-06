@@ -43,6 +43,27 @@ export interface ResendOtpResponse {
   retryAfterSeconds: number
 }
 
+// Generic response when requesting a password reset OTP.
+export interface ForgotPasswordResponse {
+  message: string
+  verificationRequired: true
+  email: string
+  expiresInSeconds: number
+  retryAfterSeconds: number
+}
+
+// Successful OTP verification returns a short-lived reset token.
+export interface PasswordResetVerificationResponse {
+  message: string
+  resetToken: string
+  expiresInSeconds: number
+}
+
+// Response after successfully updating the password.
+export interface PasswordResetResponse {
+  message: string
+}
+
 export type OtpPurpose = 'registration' | 'login'
 
 // Generic API request options.
@@ -165,6 +186,33 @@ export const authApi = {
     return apiRequest<{ user: AuthUser }>('/api/auth/me', {
       method: 'GET',
       token,
+    })
+  },
+
+  // Request a password reset OTP for an eligible email account.
+  forgotPassword(email: string) {
+    return apiRequest<ForgotPasswordResponse>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  },
+
+  // Verify the password reset OTP and receive a temporary reset token.
+  verifyPasswordReset(email: string, code: string) {
+    return apiRequest<PasswordResetVerificationResponse>(
+      '/api/auth/verify-password-reset',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email, code }),
+      },
+    )
+  },
+
+  // Set a new password using the temporary reset token.
+  resetPassword(resetToken: string, newPassword: string) {
+    return apiRequest<PasswordResetResponse>('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ resetToken, newPassword }),
     })
   },
 }

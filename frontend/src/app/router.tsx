@@ -23,6 +23,8 @@ const SettingsPage = lazy(() => import('../pages/settings/SettingsPage'))
 
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'))
 const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'))
+const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'))
 
 // =====================================================
 // SHARED PAGE LOADING FALLBACK
@@ -77,6 +79,14 @@ const router = createBrowserRouter([
         path: '/register',
         element: <LazyPage><RegisterPage /></LazyPage>,
       },
+      {
+        path: '/forgot-password',
+        element: <LazyPage><ForgotPasswordPage /></LazyPage>,
+      },
+      {
+        path: '/reset-password',
+        element: <LazyPage><ResetPasswordPage /></LazyPage>,
+      },
     ],
   },
 
@@ -122,8 +132,6 @@ const router = createBrowserRouter([
           {
             path: '/dashboard',
             element: <LazyPage><DashboardPage /></LazyPage>,
-          },
-          {
           },
           {
             path: '/settings',

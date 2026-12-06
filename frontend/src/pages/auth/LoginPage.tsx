@@ -19,11 +19,13 @@ interface LoginLocationState {
   from?: {
     pathname?: string
   }
+  passwordResetSuccess?: string
 }
 
 function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const locationState = location.state as LoginLocationState | null
 
   const { login, verifyLogin, resendOtp } = useAuth()
 
@@ -39,10 +41,11 @@ function LoginPage() {
 
   const [countdown, setCountdown] = useState(0)
   const [error, setError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const [successMessage, setSuccessMessage] = useState(
+    locationState?.passwordResetSuccess ?? '',
+  )
 
   // Preserve the destination that originally required authentication.
-  const locationState = location.state as LoginLocationState | null
   const requestedPath = locationState?.from?.pathname
 
   const redirectPath =
@@ -199,6 +202,17 @@ function LoginPage() {
         </AnimatePresence>
       </div>
 
+      {/* Password recovery success feedback */}
+      {!isOtpStep && successMessage && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+        >
+          <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
         {!isOtpStep ? (
           <motion.form
@@ -283,6 +297,16 @@ function LoginPage() {
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
+            </div>
+
+            {/* Password recovery navigation */}
+            <div className="-mt-2 flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-semibold text-[#193C67] underline-offset-4 transition-colors hover:text-[#A17B49] hover:underline"
+              >
+                Forgot Password?
+              </Link>
             </div>
 
             {/* Error Message */}

@@ -52,9 +52,11 @@ const authRateLimiter = rateLimit({
   message: { error: 'Too many authentication requests. Please try again later.' },
 })
 
+// Use a higher request limit only in local development.
+// Production retains the stricter OTP rate limit.
 const otpRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 8,
+  limit: process.env.NODE_ENV === 'production' ? 8 : 30,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: 'Too many verification requests. Please try again later.' },
@@ -306,6 +308,244 @@ app.post('/api/auth/resend-otp', authRateLimiter, otpRateLimiter, async (req, re
     })
   } catch (error) {
     return handleOtpError(res, error)
+  }
+})
+
+// ---------- Password Reset: Request Email OTP ----------
+// Always return a generic response to avoid revealing whether an email exists.
+app.post('/api/auth/forgot-password', authRateLimiter, otpRateLimiter, async (req, res) => {
+  const { email } = req.body || {}
+
+  if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email.trim())) {
+    return res.status(400).json({ error: 'Please provide a valid email address.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+
+  const genericResponse = {
+    message: 'If an eligible account exists, a password reset code will be sent.',
+    verificationRequired: true,
+    email: normalizedEmail,
+    expiresInSeconds: 300,
+    retryAfterSeconds: 60,
+  }
+
+  const user = db.prepare(
+    'SELECT id, email, email_verified FROM users WHERE email = ?'
+  ).get(normalizedEmail)
+
+  // Do not disclose whether the account exists or is verified.
+  if (!user || !user.email_verified) {
+    return res.status(202).json(genericResponse)
+  }
+
+  try {
+    await createAndSendOtp(db, user.id, user.email, 'password_reset')
+    return res.status(202).json(genericResponse)
+  } catch (error) {
+    return handleOtpError(res, error)
+  }
+})
+
+// ---------- Password Reset: Verify Email OTP ----------
+// A successful OTP verification creates a short-lived, single-use reset token.
+app.post('/api/auth/verify-password-reset', otpRateLimiter, (req, res) => {
+  const { email, code } = req.body || {}
+
+  if (typeof email !== 'string' || typeof code !== 'string') {
+    return res.status(400).json({ error: 'Email and verification code required.' })
+  }
+
+  const normalizedEmail = email.trim().toLowerCase()
+
+  const user = db.prepare(
+    'SELECT id, email, email_verified FROM users WHERE email = ?'
+  ).get(normalizedEmail)
+
+  if (!user || !user.email_verified) {
+    return res.status(400).json({ error: 'Invalid password reset request.' })
+  }
+
+  try {
+    verifyOtp(db, user.id, 'password_reset', code)
+
+    const resetToken = randomBytes(32).toString('hex')
+    const tokenHash = createHash('sha256').update(resetToken).digest('hex')
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
+
+    // Invalidate older unused reset tokens for this user.
+    db.prepare(`
+      UPDATE password_reset_tokens
+      SET used_at = ?
+      WHERE user_id = ? AND used_at IS NULL
+    `).run(new Date().toISOString(), user.id)
+
+    db.prepare(`
+      INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+      VALUES (?, ?, ?)
+    `).run(user.id, tokenHash, expiresAt)
+
+    return res.json({
+      message: 'Email verified. You can now reset your password.',
+      resetToken,
+      expiresInSeconds: 600,
+    })
+  } catch (error) {
+    return res.status(400).json({ error: error.message })
+  }
+})
+
+// ---------- Password Reset: Set New Password ----------
+// Only a valid, unexpired, single-use reset token can authorize this action.
+app.post('/api/auth/reset-password', authRateLimiter, (req, res) => {
+  const { resetToken, newPassword } = req.body || {}
+
+  if (typeof resetToken !== 'string' || !/^[a-f0-9]{64}$/i.test(resetToken)) {
+    return res.status(400).json({ error: 'A valid password reset token is required.' })
+  }
+
+  // Enforce the same strong password rules used during registration.
+  const passwordErrors = validatePassword(newPassword)
+
+  if (passwordErrors.length > 0) {
+    return res.status(400).json({
+      error: 'Password does not meet security requirements.',
+      details: passwordErrors,
+    })
+  }
+
+  const tokenHash = createHash('sha256').update(resetToken).digest('hex')
+  const now = new Date().toISOString()
+
+  // Verify token ownership, expiry, and single-use status.
+  const tokenRecord = db.prepare(`
+    SELECT id, user_id
+    FROM password_reset_tokens
+    WHERE token_hash = ?
+      AND expires_at > ?
+      AND used_at IS NULL
+  `).get(tokenHash, now)
+
+  if (!tokenRecord) {
+    return res.status(400).json({
+      error: 'Password reset token is invalid or expired. Request a new code.',
+    })
+  }
+
+  // Update the password and consume all outstanding reset tokens atomically.
+  // Update the password and consume reset tokens atomically.
+  try {
+    db.exec('BEGIN IMMEDIATE')
+
+    db.prepare(`
+      UPDATE users
+      SET password_hash = ?
+      WHERE id = ?
+    `).run(bcrypt.hashSync(newPassword, 10), tokenRecord.user_id)
+
+    db.prepare(`
+      UPDATE password_reset_tokens
+      SET used_at = ?
+      WHERE user_id = ? AND used_at IS NULL
+    `).run(now, tokenRecord.user_id)
+
+    db.exec('COMMIT')
+
+    return res.json({
+      message: 'Password has been reset successfully. Please log in with your new password.',
+    })
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Password reset rollback failed:', rollbackError.message)
+    }
+
+    console.error('Password reset failed:', error.message)
+    return res.status(500).json({ error: 'Unable to reset password. Please try again.' })
+  }
+})
+
+
+// ---------- Change Password ----------
+// Requires an authenticated user and verifies the current password
+// before updating the stored password hash.
+app.post('/api/auth/change-password', requireAuth, authRateLimiter, (req, res) => {
+  const { currentPassword, newPassword } = req.body || {}
+
+  if (typeof currentPassword !== 'string' || !currentPassword) {
+    return res.status(400).json({ error: 'Current password is required.' })
+  }
+
+  // Apply the centralized password rules used by registration and password reset.
+  const passwordErrors = validatePassword(newPassword)
+
+  if (passwordErrors.length > 0) {
+    return res.status(400).json({
+      error: 'New password does not meet security requirements.',
+      details: passwordErrors,
+    })
+  }
+
+  const user = db.prepare(
+    'SELECT id, password_hash FROM users WHERE id = ?'
+  ).get(req.userId)
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' })
+  }
+
+  // Never allow the current password to be reused as the new password.
+  if (bcrypt.compareSync(newPassword, user.password_hash)) {
+    return res.status(400).json({
+      error: 'New password must be different from your current password.',
+    })
+  }
+
+  // Verify the current password before making any database changes.
+  if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
+    return res.status(401).json({ error: 'Current password is incorrect.' })
+  }
+
+  const newPasswordHash = bcrypt.hashSync(newPassword, 10)
+
+  try {
+    db.exec('BEGIN IMMEDIATE')
+
+    const updateResult = db.prepare(`
+      UPDATE users
+      SET password_hash = ?
+      WHERE id = ?
+    `).run(newPasswordHash, req.userId)
+
+    if (Number(updateResult.changes) !== 1) {
+      throw new Error('Expected exactly one user password update.')
+    }
+
+    const updatedUser = db.prepare(
+      'SELECT password_hash FROM users WHERE id = ?'
+    ).get(req.userId)
+
+    if (!updatedUser || !bcrypt.compareSync(newPassword, updatedUser.password_hash)) {
+      throw new Error('Password update verification failed.')
+    }
+
+    db.exec('COMMIT')
+
+    return res.json({
+      message: 'Password changed successfully. Please log in again.',
+    })
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Change password rollback failed:', rollbackError.message)
+    }
+
+    console.error('Change password failed:', error.message)
+    return res.status(500).json({
+      error: 'Unable to change password. Please try again.',
+    })
   }
 })
 
