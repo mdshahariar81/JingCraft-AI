@@ -1,12 +1,15 @@
-
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import {
+  createBrowserRouter,
+  Navigate,
+} from 'react-router-dom'
 
 import MainLayout from '../layouts/MainLayout'
+import AuthLayout from '../layouts/auth/AuthLayout'
+import ProtectedRoute from '../components/auth/ProtectedRoute'
 
 // =====================================================
 // LAZY LOADED PAGES
-// Each page loads only when its route is visited.
 // =====================================================
 
 const HomePage = lazy(() => import('../pages/home/HomePage'))
@@ -15,15 +18,19 @@ const DesignStudioPage = lazy(() => import('../pages/design-studio/DesignStudioP
 const HeritagePage = lazy(() => import('../pages/heritage/HeritagePage'))
 const AboutPage = lazy(() => import('../pages/about/AboutPage'))
 const DesignSystemPage = lazy(() => import('../pages/design-system/DesignSystemPage'))
+const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage'))
+const SettingsPage = lazy(() => import('../pages/settings/SettingsPage'))
+
+const LoginPage = lazy(() => import('../pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'))
 
 // =====================================================
-// LOADING FALLBACK
-// Displayed while a page chunk is loading.
+// SHARED PAGE LOADING FALLBACK
 // =====================================================
 
 function PageLoading() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center bg-[#F5F2E9]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F5F1E8]">
       <div className="flex flex-col items-center gap-4">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#193C67]/20 border-t-[#193C67]" />
 
@@ -36,62 +43,104 @@ function PageLoading() {
 }
 
 // =====================================================
+// LAZY PAGE WRAPPER
+// =====================================================
+
+function LazyPage({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      {children}
+    </Suspense>
+  )
+}
+
+// =====================================================
 // ROUTER CONFIGURATION
 // =====================================================
 
 const router = createBrowserRouter([
+
+  // ---------------------------------------------------
+  // AUTHENTICATION ROUTES
+  // Completely separate from MainLayout.
+  // No Navbar and no Main Website Footer.
+  // ---------------------------------------------------
+
+  {
+    element: <AuthLayout />,
+    children: [
+      {
+        path: '/login',
+        element: <LazyPage><LoginPage /></LazyPage>,
+      },
+      {
+        path: '/register',
+        element: <LazyPage><RegisterPage /></LazyPage>,
+      },
+    ],
+  },
+
+  // ---------------------------------------------------
+  // MAIN WEBSITE ROUTES
+  // These routes use the existing Navbar and Footer.
+  // ---------------------------------------------------
+
   {
     element: <MainLayout />,
     children: [
+
+      // Public pages
       {
         path: '/',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <HomePage />
-          </Suspense>
-        ),
+        element: <LazyPage><HomePage /></LazyPage>,
       },
       {
         path: '/museum',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <MuseumPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: '/design-studio',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <DesignStudioPage />
-          </Suspense>
-        ),
+        element: <LazyPage><MuseumPage /></LazyPage>,
       },
       {
         path: '/heritage',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <HeritagePage />
-          </Suspense>
-        ),
+        element: <LazyPage><HeritagePage /></LazyPage>,
       },
       {
         path: '/about',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <AboutPage />
-          </Suspense>
-        ),
+        element: <LazyPage><AboutPage /></LazyPage>,
       },
       {
         path: '/design-system',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <DesignSystemPage />
-          </Suspense>
-        ),
+        element: <LazyPage><DesignSystemPage /></LazyPage>,
+      },
+
+      // Protected Design Studio
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: '/design-studio',
+            element: <LazyPage><DesignStudioPage /></LazyPage>,
+          },
+          {
+            path: '/dashboard',
+            element: <LazyPage><DashboardPage /></LazyPage>,
+          },
+          {
+          },
+          {
+            path: '/settings',
+            element: <LazyPage><SettingsPage /></LazyPage>,
+          },
+        ],
       },
     ],
+  },
+
+  // ---------------------------------------------------
+  // FALLBACK ROUTE
+  // ---------------------------------------------------
+
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
   },
 ])
 
