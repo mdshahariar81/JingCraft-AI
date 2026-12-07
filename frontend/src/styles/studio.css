@@ -1,0 +1,1940 @@
+/* =====================================================
+   JingCraft AI — Premium Studio Design System
+   Scoped exclusively to the Creative Studio workspace.
+===================================================== */
+
+.studio-shell {
+  /* Brand palette */
+  --studio-porcelain: #F7F4EC;
+  --studio-paper: #FCFAF5;
+  --studio-surface: #FFFFFF;
+  --studio-cobalt: #193C67;
+  --studio-cobalt-deep: #142B49;
+  --studio-cobalt-soft: #E9EFF5;
+  --studio-jade: #66877A;
+  --studio-jade-soft: #EAF0EB;
+  --studio-gold: #B69A62;
+  --studio-gold-soft: #F3EEDF;
+
+  /* Text hierarchy */
+  --studio-ink: #202A35;
+  --studio-text: #46515D;
+  --studio-muted: #727B84;
+  --studio-subtle: #929890;
+  --studio-disabled: #AAA99F;
+
+  /* Borders and surfaces */
+  --studio-border: #E5E0D5;
+  --studio-border-strong: #D5CDBE;
+  --studio-divider: #EDE8DE;
+
+  /* Semantic colors */
+  --studio-success: #367354;
+  --studio-warning: #A66A1F;
+  --studio-error: #B54747;
+  --studio-info: #3C6E91;
+
+  /* Typography */
+  --studio-font-display: "Iowan Old Style", "Palatino Linotype",
+    "Book Antiqua", Georgia, serif;
+  --studio-font-body: "Inter Variable", "Noto Sans SC", sans-serif;
+
+  /* Type scale */
+  --studio-text-xs: 0.75rem;
+  --studio-text-sm: 0.875rem;
+  --studio-text-base: 1rem;
+  --studio-text-lg: 1.125rem;
+  --studio-text-xl: 1.25rem;
+  --studio-text-2xl: 1.625rem;
+  --studio-text-3xl: clamp(2rem, 3vw, 2.75rem);
+  --studio-text-display: clamp(2.75rem, 5vw, 4.5rem);
+
+  /* Layout and shape */
+  --studio-radius-sm: 0.625rem;
+  --studio-radius-md: 0.875rem;
+  --studio-radius-lg: 1.25rem;
+  --studio-radius-xl: 1.75rem;
+  --studio-radius-pill: 999px;
+
+  /* Depth */
+  --studio-shadow-soft: 0 2px 8px rgb(32 42 53 / 4%);
+  --studio-shadow-card: 0 8px 28px rgb(32 42 53 / 6%);
+  --studio-shadow-hover: 0 14px 36px rgb(32 42 53 / 10%);
+  --studio-shadow-floating: 0 20px 60px rgb(20 43 73 / 14%);
+
+  /* Interaction */
+  --studio-transition: 180ms ease;
+  --studio-transition-smooth: 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color: var(--studio-ink);
+  background: var(--studio-porcelain);
+  font-family: var(--studio-font-body);
+  font-size: var(--studio-text-base);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Consistent display typography inside the Studio. */
+.studio-shell .studio-display {
+  font-family: var(--studio-font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.studio-shell .studio-eyebrow {
+  color: var(--studio-gold);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* Accessible keyboard focus for interactive controls. */
+.studio-shell :focus-visible {
+  outline: 2px solid var(--studio-jade);
+  outline-offset: 3px;
+}
+
+/* Refined text selection within the workspace. */
+.studio-shell ::selection {
+  color: #FFFFFF;
+  background: var(--studio-cobalt);
+}
+
+/* Subtle scrollbar styling for workspace panels. */
+.studio-shell {
+  scrollbar-color: var(--studio-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.studio-shell ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.studio-shell ::-webkit-scrollbar-thumb {
+  border-radius: var(--studio-radius-pill);
+  background: var(--studio-border-strong);
+}
+
+/* Respect reduced-motion accessibility preferences. */
+@media (prefers-reduced-motion: reduce) {
+  .studio-shell *,
+  .studio-shell *::before,
+  .studio-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================
+   Studio Navigation — Premium Visual Refinement
+===================================================== */
+
+.studio-sidebar,
+.studio-mobile-sidebar {
+  background: var(--studio-paper);
+}
+
+.studio-brand,
+.studio-sidebar-footer {
+  border-color: var(--studio-border);
+}
+
+.studio-brand-name {
+  color: var(--studio-cobalt);
+  font-family: var(--studio-font-display);
+  letter-spacing: -0.025em;
+}
+
+.studio-brand-caption {
+  color: var(--studio-gold);
+}
+
+.studio-section-label {
+  color: var(--studio-muted);
+}
+
+.studio-nav-link {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: var(--studio-radius-md);
+  transition:
+    background var(--studio-transition),
+    color var(--studio-transition),
+    border-color var(--studio-transition),
+    transform var(--studio-transition);
+}
+
+.studio-nav-link-inactive {
+  color: var(--studio-text);
+}
+
+.studio-nav-link-inactive:hover {
+  color: #193C67;
+  background: #EAF0F6;
+  border-color: #D4DFEA;
+  box-shadow: 0 3px 10px rgb(25 60 103 / 6%);
+  transform: translateX(3px);
+}
+
+.studio-nav-link-inactive:hover svg {
+  color: #193C67;
+  stroke-width: 2;
+}
+
+.studio-nav-link-inactive:focus-visible {
+  outline: 2px solid #66877A;
+  outline-offset: 3px;
+}
+
+.studio-nav-link-active {
+  color: #FFFFFF;
+  background: var(--studio-cobalt);
+  border-color: var(--studio-cobalt);
+  box-shadow: 0 5px 14px rgb(25 60 103 / 18%);
+}
+
+.studio-nav-link-active::before {
+  position: absolute;
+  left: -1px;
+  top: 25%;
+  width: 3px;
+  height: 50%;
+  border-radius: 0 4px 4px 0;
+  background: var(--studio-gold);
+  content: "";
+}
+
+.studio-nav-disabled {
+  color: var(--studio-disabled);
+  opacity: 0.85;
+}
+
+.studio-nav-disabled svg {
+  opacity: 0.65;
+}
+
+.studio-header {
+  background: rgb(252 250 245 / 94%);
+  border-color: var(--studio-border);
+}
+
+.studio-header-title {
+  color: var(--studio-cobalt);
+  letter-spacing: -0.015em;
+}
+
+.studio-sidebar-footer a {
+  transition: color var(--studio-transition);
+}
+
+.studio-mobile-sidebar {
+  background: var(--studio-paper);
+}
+
+/* =====================================================
+   3D Creative Workspace — Visual Refinement
+===================================================== */
+
+.studio-editor-page {
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse at 75% 5%, rgb(182 154 98 / 7%), transparent 32%),
+    var(--studio-porcelain);
+  color: var(--studio-ink);
+}
+
+.studio-editor-page > section {
+  width: 100%;
+  max-width: 1680px;
+  padding-top: clamp(2rem, 4vw, 3.75rem);
+}
+
+.studio-editor-hero {
+  border-color: var(--studio-border-strong);
+}
+
+.studio-editor-hero h1 {
+  color: var(--studio-cobalt);
+  font-family: var(--studio-font-display);
+  font-size: var(--studio-text-display);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.studio-editor-hero h1 span {
+  color: var(--studio-jade);
+}
+
+.studio-editor-hero p {
+  color: var(--studio-text);
+  font-size: 0.9375rem;
+  line-height: 1.85;
+}
+
+.studio-canvas-panel {
+  background: var(--studio-paper);
+  border-color: var(--studio-border-strong);
+  border-radius: var(--studio-radius-xl);
+  box-shadow: var(--studio-shadow-card);
+}
+
+.studio-canvas-panel > div:first-child {
+  background: var(--studio-paper);
+  border-color: var(--studio-border);
+}
+
+.studio-canvas-panel > div:first-child p:first-child {
+  color: var(--studio-cobalt);
+  font-family: var(--studio-font-display);
+  font-size: 1.25rem;
+}
+
+.studio-canvas-panel > div:nth-child(2) {
+  background:
+    radial-gradient(ellipse at 50% 45%, #FFFFFF 0%, #F0EDE4 65%, #E9E5DA 100%);
+}
+
+.studio-canvas-panel > div:last-child {
+  background: var(--studio-paper);
+  border-color: var(--studio-border);
+}
+
+.studio-controls-panel {
+  align-self: start;
+  background: var(--studio-paper);
+  border-color: var(--studio-border-strong);
+  border-radius: var(--studio-radius-xl);
+  box-shadow: var(--studio-shadow-card);
+}
+
+.studio-controls-panel h2 {
+  color: var(--studio-cobalt);
+  font-family: var(--studio-font-display);
+  font-size: 1.8rem;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.studio-controls-panel > div:first-child > p {
+  color: var(--studio-text);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+/* Better panel separation and section rhythm. */
+.studio-controls-panel > div.my-5 {
+  border-color: var(--studio-divider);
+}
+
+/* Responsive canvas dimensions. */
+@media (max-width: 1023px) {
+  .studio-editor-page > section {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .studio-editor-page > section {
+    padding-top: 1.75rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .studio-editor-hero {
+    padding-bottom: 1.5rem;
+  }
+
+  .studio-canvas-panel,
+  .studio-controls-panel {
+    border-radius: var(--studio-radius-lg);
+  }
+
+  .studio-controls-panel {
+    padding: 1.125rem;
+  }
+}
+/* =====================================================
+   Studio Overview — Readability and Interaction
+   Scoped exclusively to the Overview page.
+===================================================== */
+
+.studio-shell .overview-page .overview-primary-link {
+  color: #FFFFFF !important;
+  background-color: #193C67;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-shell .overview-page .overview-primary-link:hover {
+  color: #FFFFFF !important;
+  background-color: #285783;
+  box-shadow: 0 8px 20px rgb(25 60 103 / 22%);
+}
+
+.studio-shell .overview-page .overview-primary-link:active {
+  background-color: #142B49;
+  transform: translateY(0);
+}
+
+.studio-shell .overview-page .overview-secondary {
+  color: #59636A;
+}
+
+.studio-shell .overview-page .overview-card-description {
+  color: #535F68;
+}
+
+.studio-shell .overview-page .overview-workspace-card {
+  box-shadow: 0 2px 8px rgb(32 42 53 / 3%);
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease,
+    background-color 220ms ease;
+}
+
+.studio-shell .overview-page .overview-workspace-card:hover {
+  border-color: #A8BBD0;
+  background-color: #FFFFFF;
+  box-shadow: 0 12px 28px rgb(32 42 53 / 9%);
+  transform: translateY(-4px);
+}
+
+.studio-shell .overview-page .overview-card-action {
+  color: #365F50;
+  transition: color 180ms ease;
+}
+
+.studio-shell .overview-page .overview-workspace-card:hover .overview-card-action {
+  color: #193C67;
+}
+
+.studio-shell .overview-page .overview-collection-link {
+  color: #365F50;
+}
+
+.studio-shell .overview-page .overview-collection-link:hover {
+  color: #193C67;
+}
+
+.studio-shell .overview-page .overview-footer {
+  color: #686B65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-shell .overview-page .overview-primary-link,
+  .studio-shell .overview-page .overview-workspace-card {
+    transition: none;
+  }
+}
+
+/* =====================================================
+   Studio Header — Clear Page Identity and Navigation
+===================================================== */
+
+.studio-header-title {
+  color: var(--studio-cobalt);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+
+.studio-header-subtitle {
+  margin-top: 3px;
+  color: #626D75;
+  font-size: 0.75rem;
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+
+.studio-dashboard-button {
+  border-color: #C9D4DF;
+  background: #FFFFFF;
+  color: #193C67;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-dashboard-button:hover {
+  border-color: #193C67;
+  background: #193C67;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgb(25 60 103 / 16%);
+  transform: translateY(-1px);
+}
+
+.studio-dashboard-button:active {
+  background: #142B49;
+  transform: translateY(0);
+}
+
+@media (max-width: 420px) {
+  .studio-dashboard-button {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .studio-dashboard-button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Overview typography and layout refinement */
+
+.studio-shell .overview-hero-title {
+  font-size: clamp(2.35rem, 3.8vw, 3.5rem);
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.studio-shell .overview-hero-title span {
+  margin-top: 0.45rem;
+  line-height: 1.2;
+}
+
+.studio-shell .overview-workspace-section {
+  scroll-margin-top: 90px;
+}
+
+.studio-shell .overview-workspace-card h3 {
+  letter-spacing: -0.015em;
+}
+
+.studio-shell .overview-card-description {
+  color: #535F68;
+}
+
+@media (max-width: 640px) {
+  .studio-shell .overview-hero-title {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+    line-height: 1.18;
+  }
+
+  .studio-shell .overview-hero-title span {
+    margin-top: 0.4rem;
+  }
+}
+
+/* =====================================================
+   Ceramic AI Assistant — Conversation Workspace
+   Scoped styles to avoid affecting other Studio pages.
+===================================================== */
+
+.studio-shell .assistant-workspace {
+  min-height: calc(100vh - 68px);
+  background: #FCFAF5;
+  color: #202A35;
+}
+
+/* Conversation history sidebar */
+
+.studio-shell .assistant-history {
+  position: relative;
+  display: flex;
+  flex: 0 0 270px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px 16px 16px;
+  overflow: hidden;
+  background: #F5F2EA;
+  border-right: 1px solid #E5E0D5;
+  transition:
+    flex-basis 220ms ease,
+    padding 220ms ease,
+    opacity 180ms ease;
+}
+
+.studio-shell .assistant-history-closed {
+  flex-basis: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border-right: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-shell .assistant-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  margin-bottom: 20px;
+}
+
+.studio-shell .assistant-history-label,
+.studio-shell .assistant-prompt-heading {
+  color: #7A817F;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.studio-shell .assistant-icon-button {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #59636A;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.studio-shell .assistant-icon-button:hover {
+  background: #E9E5DB;
+  color: #193C67;
+}
+
+.studio-shell .assistant-new-chat {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #193C67;
+  border-radius: 10px;
+  background: #193C67;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.studio-shell .assistant-new-chat:hover {
+  background: #285783;
+  box-shadow: 0 5px 14px rgb(25 60 103 / 15%);
+}
+
+.studio-shell .assistant-history-search {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 0 11px;
+  border: 1px solid #E3DED3;
+  border-radius: 9px;
+  background: #FCFAF5;
+  color: #858C8D;
+}
+
+.studio-shell .assistant-history-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #202A35;
+  font-size: 11px;
+}
+
+.studio-shell .assistant-history-search input::placeholder {
+  color: #969B99;
+}
+
+.studio-shell .assistant-history-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 12px;
+  color: #929994;
+  text-align: center;
+}
+
+.studio-shell .assistant-history-empty p {
+  max-width: 175px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.studio-shell .assistant-history-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 5px 2px;
+  border-top: 1px solid #E5E0D5;
+  color: #858C88;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.studio-shell .assistant-status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #B69A62;
+}
+
+/* Main conversation area */
+
+.studio-shell .assistant-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgb(236 231 216 / 24%), transparent 55%),
+    #FCFAF5;
+}
+
+.studio-shell .assistant-topbar {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 30px;
+  border-bottom: 1px solid #EAE6DD;
+  background: rgb(252 250 245 / 88%);
+}
+
+.studio-shell .assistant-model-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #193C67;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.studio-shell .assistant-model-caption {
+  margin-top: 3px;
+  color: #818984;
+  font-size: 10px;
+}
+
+.studio-shell .assistant-preview-badge {
+  padding: 6px 9px;
+  border: 1px solid #E6DCC6;
+  border-radius: 6px;
+  background: #F6F0E3;
+  color: #8A7040;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Welcome screen */
+
+.studio-shell .assistant-conversation {
+  display: flex;
+  flex: 1;
+  min-height: 350px;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.studio-shell .assistant-welcome {
+  width: 100%;
+  max-width: 790px;
+  margin: auto;
+  padding: 64px 32px 52px;
+}
+
+.studio-shell .assistant-welcome-eyebrow {
+  margin-bottom: 20px;
+  color: #66877A;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.studio-shell .assistant-welcome h1 {
+  color: #193C67;
+  font-family: Iowan Old Style, Palatino Linotype, Georgia, serif;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+}
+
+.studio-shell .assistant-welcome h1 span {
+  color: #66877A;
+}
+
+.studio-shell .assistant-welcome-description {
+  max-width: 570px;
+  margin-top: 20px;
+  color: #626D75;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.studio-shell .assistant-prompt-heading {
+  margin-top: 48px;
+  margin-bottom: 16px;
+}
+
+.studio-shell .assistant-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.studio-shell .assistant-prompt-card {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 17px;
+  border: 1px solid #E7E1D6;
+  border-radius: 12px;
+  background: #FFFFFF;
+  text-align: left;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-shell .assistant-prompt-card:hover {
+  transform: translateY(-2px);
+  border-color: #B7C6D4;
+  box-shadow: 0 8px 20px rgb(32 42 53 / 6%);
+}
+
+.studio-shell .assistant-prompt-icon {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 13px;
+  border-radius: 9px;
+  background: #EEF2F4;
+  color: #193C67;
+}
+
+.studio-shell .assistant-prompt-title {
+  color: #263B50;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.studio-shell .assistant-prompt-description {
+  margin-top: 6px;
+  color: #747E83;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+/* Message preview */
+
+.studio-shell .assistant-message-list {
+  width: 100%;
+  max-width: 790px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+.studio-shell .assistant-user-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 28px;
+}
+
+.studio-shell .assistant-user-avatar {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #193C67;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.studio-shell .assistant-user-message p {
+  max-width: 620px;
+  padding: 12px 16px;
+  border: 1px solid #E8E3D9;
+  border-radius: 4px 12px 12px;
+  background: #F5F2EA;
+  color: #34414A;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.studio-shell .assistant-connection-notice {
+  margin-left: 45px;
+  padding: 16px 18px;
+  border: 1px solid #E6DCC6;
+  border-radius: 10px;
+  background: #F8F3E9;
+}
+
+.studio-shell .assistant-connection-notice strong {
+  color: #735D36;
+  font-size: 12px;
+}
+
+.studio-shell .assistant-connection-notice p {
+  margin-top: 5px;
+  color: #81745F;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Composer */
+
+.studio-shell .assistant-composer-area {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 16px 32px 20px;
+}
+
+.studio-shell .assistant-composer {
+  padding: 14px 15px 12px;
+  border: 1px solid #DCD8CE;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 22px rgb(32 42 53 / 5%);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.studio-shell .assistant-composer:focus-within {
+  border-color: #9EAFBF;
+  box-shadow: 0 5px 22px rgb(25 60 103 / 9%);
+}
+
+.studio-shell .assistant-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 55px;
+  max-height: 160px;
+  resize: none;
+  overflow-y: auto;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #263442;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.studio-shell .assistant-composer textarea::placeholder {
+  color: #969D9D;
+}
+
+.studio-shell .assistant-composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.studio-shell .assistant-composer-hint {
+  color: #8A918D;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.studio-shell .assistant-send-button {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #193C67;
+  color: #FFFFFF;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.studio-shell .assistant-send-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #285783;
+}
+
+.studio-shell .assistant-send-button:disabled {
+  cursor: not-allowed;
+  background: #B8C1C8;
+}
+
+.studio-shell .assistant-disclaimer {
+  margin-top: 10px;
+  color: #929893;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .studio-shell .assistant-history {
+    flex-basis: 235px;
+  }
+
+  .studio-shell .assistant-welcome {
+    padding-right: 26px;
+    padding-left: 26px;
+  }
+}
+
+@media (max-width: 767px) {
+  .studio-shell .assistant-workspace {
+    min-height: calc(100dvh - 68px);
+  }
+
+  .studio-shell .assistant-history {
+    position: absolute;
+    z-index: 25;
+    top: 68px;
+    bottom: 0;
+    left: 0;
+    width: min(290px, 85vw);
+    min-height: calc(100dvh - 68px);
+    box-shadow: 12px 0 35px rgb(32 42 53 / 10%);
+  }
+
+  .studio-shell .assistant-history-closed {
+    width: 0;
+    min-width: 0;
+  }
+
+  .studio-shell .assistant-topbar {
+    min-height: 62px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .studio-shell .assistant-welcome {
+    padding: 55px 20px 35px;
+  }
+
+  .studio-shell .assistant-welcome h1 {
+    font-size: clamp(36px, 9vw, 48px);
+  }
+
+  .studio-shell .assistant-welcome-description {
+    font-size: 13px;
+  }
+
+  .studio-shell .assistant-prompt-heading {
+    margin-top: 34px;
+  }
+
+  .studio-shell .assistant-prompt-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .studio-shell .assistant-prompt-card {
+    min-height: 115px;
+  }
+
+  .studio-shell .assistant-composer-area {
+    padding: 12px 14px 16px;
+  }
+
+  .studio-shell .assistant-message-list {
+    padding: 28px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .studio-shell .assistant-preview-badge {
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .studio-shell .assistant-welcome {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .studio-shell .assistant-welcome h1 {
+    font-size: 36px;
+  }
+
+  .studio-shell .assistant-disclaimer {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-shell .assistant-history,
+  .studio-shell .assistant-new-chat,
+  .studio-shell .assistant-prompt-card,
+  .studio-shell .assistant-composer,
+  .studio-shell .assistant-send-button {
+    transition: none;
+  }
+}
+
+/* =====================================================
+   Assistant UX Refinement — Fixed Viewport Layout
+   Keep the composer visible and reduce empty spacing.
+===================================================== */
+
+.studio-shell .assistant-workspace {
+  height: calc(100dvh - 136px);
+  min-height: 540px;
+  max-height: calc(100dvh - 136px);
+  overflow: hidden;
+}
+
+.studio-shell .assistant-main {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-shell .assistant-conversation {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #D8D5CC transparent;
+}
+
+.studio-shell .assistant-welcome {
+  width: 100%;
+  max-width: 790px;
+  margin: auto;
+  padding: 26px 32px;
+}
+
+.studio-shell .assistant-welcome-eyebrow {
+  margin-bottom: 13px;
+}
+
+.studio-shell .assistant-welcome h1 {
+  font-size: clamp(34px, 3.7vw, 47px);
+  line-height: 1.12;
+}
+
+.studio-shell .assistant-welcome-description {
+  max-width: 570px;
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.studio-shell .assistant-prompt-heading {
+  margin-top: 27px;
+  margin-bottom: 12px;
+}
+
+.studio-shell .assistant-prompt-grid {
+  gap: 10px;
+}
+
+.studio-shell .assistant-prompt-card {
+  min-height: 112px;
+  padding: 13px 15px;
+}
+
+.studio-shell .assistant-prompt-icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 9px;
+}
+
+.studio-shell .assistant-composer-area {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 12px 32px 13px;
+  background: #FCFAF5;
+}
+
+.studio-shell .assistant-composer {
+  padding: 11px 14px 10px;
+}
+
+.studio-shell .assistant-composer textarea {
+  min-height: 43px;
+  max-height: 110px;
+}
+
+.studio-shell .assistant-disclaimer {
+  margin-top: 7px;
+}
+
+/* Keep the layout comfortable on smaller screens. */
+@media (max-width: 767px) {
+  .studio-shell .assistant-workspace {
+    height: calc(100dvh - 130px);
+    min-height: 480px;
+    max-height: calc(100dvh - 130px);
+  }
+
+  .studio-shell .assistant-welcome {
+    padding: 24px 20px;
+  }
+
+  .studio-shell .assistant-welcome h1 {
+    font-size: clamp(32px, 8vw, 42px);
+  }
+
+  .studio-shell .assistant-prompt-heading {
+    margin-top: 24px;
+  }
+
+  .studio-shell .assistant-prompt-card {
+    min-height: 96px;
+  }
+
+  .studio-shell .assistant-composer-area {
+    padding: 10px 14px 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .studio-shell .assistant-workspace {
+    height: calc(100dvh - 122px);
+    min-height: 450px;
+    max-height: calc(100dvh - 122px);
+  }
+
+  .studio-shell .assistant-welcome {
+    padding: 20px 16px;
+  }
+
+  .studio-shell .assistant-welcome h1 {
+    font-size: 32px;
+  }
+}
+
+/* =====================================================
+   Assistant — Message Alignment and History Refinement
+===================================================== */
+
+/* Use the available viewport below the Studio header. */
+.studio-shell .assistant-workspace {
+  height: calc(100dvh - 68px);
+  min-height: 480px;
+  max-height: calc(100dvh - 68px);
+}
+
+.studio-shell .assistant-main {
+  min-height: 0;
+}
+
+.studio-shell .assistant-conversation {
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+/* Conversation history items */
+.studio-shell .assistant-history-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 12px;
+  overflow-y: auto;
+}
+
+.studio-shell .assistant-history-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #59636A;
+  text-align: left;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.studio-shell .assistant-history-item:hover,
+.studio-shell .assistant-history-item-active {
+  border-color: #E3DED3;
+  background: #FFFFFF;
+}
+
+.studio-shell .assistant-history-item > svg {
+  flex-shrink: 0;
+}
+
+.studio-shell .assistant-history-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #35434D;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-shell .assistant-history-delete {
+  display: inline-flex;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: #8C9290;
+  opacity: 0;
+  transition: opacity 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.studio-shell .assistant-history-item:hover .assistant-history-delete,
+.studio-shell .assistant-history-delete:focus-visible {
+  opacity: 1;
+}
+
+.studio-shell .assistant-history-delete:hover {
+  background: #F8EAE7;
+  color: #A84E42;
+}
+
+/* Message list */
+.studio-shell .assistant-message-list {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  flex-direction: column;
+  gap: 25px;
+  margin: 0 auto;
+  padding: 35px 32px 28px;
+}
+
+/* User messages stay on the right. */
+.studio-shell .assistant-message-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.studio-shell .assistant-message-row-user {
+  justify-content: flex-end;
+}
+
+.studio-shell .assistant-user-message {
+  display: flex;
+  max-width: min(76%, 650px);
+  margin: 0;
+}
+
+.studio-shell .assistant-user-message p {
+  padding: 13px 17px;
+  border: 1px solid #193C67;
+  border-radius: 18px 18px 4px 18px;
+  background: #193C67;
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 10px rgb(25 60 103 / 9%);
+}
+
+.studio-shell .assistant-user-avatar {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: #66877A;
+}
+
+/* Assistant response stays on the left. */
+.studio-shell .assistant-message-row-assistant {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.studio-shell .assistant-ai-avatar {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #DCE4DF;
+  border-radius: 50%;
+  background: #EDF2EE;
+  color: #365F50;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.studio-shell .assistant-ai-message {
+  max-width: min(82%, 680px);
+  padding: 16px 19px;
+  border: 1px solid #E6E1D7;
+  border-radius: 4px 15px 15px 15px;
+  background: #F3F1E9;
+  box-shadow: 0 3px 12px rgb(32 42 53 / 3%);
+}
+
+.studio-shell .assistant-ai-message-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #66877A;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.studio-shell .assistant-ai-message strong {
+  display: block;
+  color: #35434D;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.studio-shell .assistant-ai-message p {
+  margin-top: 6px;
+  color: #626D75;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* Keep composer at the bottom without adding excess space. */
+.studio-shell .assistant-composer-area {
+  flex-shrink: 0;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+@media (max-width: 767px) {
+  .studio-shell .assistant-workspace {
+    height: calc(100dvh - 68px);
+    min-height: 450px;
+    max-height: calc(100dvh - 68px);
+  }
+
+  .studio-shell .assistant-message-list {
+    padding: 24px 16px;
+    gap: 20px;
+  }
+
+  .studio-shell .assistant-user-message {
+    max-width: 85%;
+  }
+
+  .studio-shell .assistant-ai-message {
+    max-width: calc(100% - 42px);
+    padding: 13px 14px;
+  }
+
+  .studio-shell .assistant-history-delete {
+    opacity: 1;
+  }
+}
+
+/* Keep each user message and its response together. */
+.studio-shell .assistant-conversation-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.studio-shell .assistant-message-list {
+  gap: 30px;
+}
+
+
+
+/* Authenticated user avatar — black background with real initials. */
+.studio-shell .assistant-user-avatar {
+  background: #171717;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* =====================================================
+   JingCraft Assistant — Mobile Viewport Optimization
+   Optimized for narrow screens starting at 320px.
+===================================================== */
+
+@media (max-width: 767px) {
+  /* Use the available viewport without nested page overflow. */
+  .studio-shell {
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .studio-shell > div {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .studio-shell .studio-header {
+    height: 58px;
+    min-height: 58px;
+    padding: 0 10px;
+  }
+
+  .studio-shell .studio-header-title {
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .studio-shell .studio-header-subtitle {
+    display: none;
+  }
+
+  .studio-shell .studio-dashboard-button {
+    gap: 0;
+    padding: 8px;
+  }
+
+  .studio-shell .studio-dashboard-button span {
+    display: none;
+  }
+
+  .studio-shell main {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Assistant workspace fills the remaining viewport. */
+  .studio-shell .assistant-workspace {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 58px);
+    min-height: 0;
+    max-height: calc(100dvh - 58px);
+    overflow: hidden;
+  }
+
+  .studio-shell .assistant-main {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Compact assistant toolbar. */
+  .studio-shell .assistant-topbar {
+    min-height: 48px;
+    height: 48px;
+    padding: 0 11px;
+    gap: 6px;
+  }
+
+  .studio-shell .assistant-model-name {
+    gap: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .studio-shell .assistant-model-caption {
+    display: none;
+  }
+
+  .studio-shell .assistant-preview-badge {
+    padding: 5px 6px;
+    font-size: 7px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .studio-shell .assistant-topbar .assistant-icon-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Conversation area gets all remaining vertical space. */
+  .studio-shell .assistant-conversation {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .studio-shell .assistant-message-list {
+    width: 100%;
+    padding: 18px 12px 22px;
+    gap: 22px;
+  }
+
+  .studio-shell .assistant-user-message {
+    max-width: 82%;
+  }
+
+  .studio-shell .assistant-user-message p {
+    padding: 10px 13px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .studio-shell .assistant-user-avatar {
+    width: 29px;
+    height: 29px;
+    font-size: 10px;
+  }
+
+  .studio-shell .assistant-ai-avatar {
+    width: 29px;
+    height: 29px;
+  }
+
+  .studio-shell .assistant-ai-message {
+    max-width: calc(100% - 39px);
+    padding: 12px;
+  }
+
+  .studio-shell .assistant-ai-message p {
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the composer visible at the bottom. */
+  .studio-shell .assistant-composer-area {
+    width: 100%;
+    max-width: none;
+    flex: 0 0 auto;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    background: #FCFAF5;
+  }
+
+  .studio-shell .assistant-composer {
+    padding: 10px 11px 9px;
+    border-radius: 13px;
+  }
+
+  .studio-shell .assistant-composer textarea {
+    min-height: 40px;
+    max-height: 100px;
+    font-size: 12px;
+  }
+
+  .studio-shell .assistant-send-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .studio-shell .assistant-composer-hint {
+    font-size: 9px;
+  }
+
+  .studio-shell .assistant-disclaimer {
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  /* Mobile conversation history drawer. */
+  .studio-shell .assistant-history {
+    position: absolute;
+    z-index: 40;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(285px, 86vw);
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    padding: 18px 14px 12px;
+    overflow: hidden;
+    box-shadow: 12px 0 35px rgb(32 42 53 / 13%);
+  }
+
+  .studio-shell .assistant-history-closed {
+    width: 0;
+    min-width: 0;
+    padding-right: 0;
+    padding-left: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .studio-shell .assistant-history-list {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .studio-shell .assistant-history-delete {
+    opacity: 1;
+  }
+}
+
+/* Extra compact adjustments for 320px–360px devices. */
+@media (max-width: 360px) {
+  .studio-shell .studio-header {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .studio-shell .studio-header-title {
+    font-size: 12px;
+  }
+
+  .studio-shell .assistant-topbar {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .studio-shell .assistant-model-name {
+    font-size: 11px;
+  }
+
+  .studio-shell .assistant-preview-badge {
+    font-size: 6px;
+  }
+
+  .studio-shell .assistant-welcome {
+    padding: 20px 13px;
+  }
+
+  .studio-shell .assistant-welcome h1 {
+    font-size: 30px;
+  }
+
+  .studio-shell .assistant-welcome-description {
+    font-size: 12px;
+  }
+
+  .studio-shell .assistant-message-list {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+}
+
+/* =====================================================
+   Assistant Footer — Remove Status Dot and Improve Text
+===================================================== */
+
+/* Remove the decorative status indicator from conversation history. */
+.studio-shell .assistant-history-footer .assistant-status-dot {
+  display: none !important;
+}
+
+/* Improve conversation history footer readability. */
+.studio-shell .assistant-history-footer {
+  gap: 0;
+  color: #68746F;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+  opacity: 1;
+}
+
+/* Improve the bottom composer disclaimer readability. */
+.studio-shell .assistant-disclaimer {
+  color: #68746F;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+  opacity: 1;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .studio-shell .assistant-history-footer {
+    font-size: 10px;
+  }
+
+  .studio-shell .assistant-disclaimer {
+    font-size: 9px;
+  }
+}
+
+/* Header language selector — compact and aligned with dashboard action. */
+.studio-header-language {
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.studio-language-header-trigger {
+  display: inline-flex;
+  min-width: 66px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--studio-cobalt);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.studio-language-header-trigger:hover {
+  border-color: var(--studio-gold);
+  background: var(--studio-porcelain);
+}
+
+.studio-header-language-menu {
+  top: calc(100% + 8px);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: 150px;
+}
+
+@media (max-width: 767px) {
+  .studio-header-language {
+    margin-right: 7px;
+  }
+
+  .studio-language-header-trigger {
+    min-width: 56px;
+    height: 36px;
+    gap: 5px;
+    padding: 0 7px;
+  }
+}
+
+/* =====================================================
+   Language Dropdown — Desktop and Mobile Fix
+===================================================== */
+
+/* Keep the dropdown above the workspace content. */
+.studio-shell .studio-header {
+  position: sticky;
+  z-index: 60;
+  overflow: visible;
+}
+
+.studio-shell .studio-header-language {
+  position: relative;
+  z-index: 70;
+  flex-shrink: 0;
+}
+
+/* Proper floating dropdown panel. */
+.studio-shell .studio-header-language-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  z-index: 100;
+  display: flex;
+  width: 180px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px;
+  border: 1px solid #E5E0D5;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 14px 35px rgb(32 42 53 / 16%);
+}
+
+/* Individual language options. */
+.studio-shell .studio-language-option {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #344252;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.studio-shell .studio-language-option:hover {
+  background: #F5F1E8;
+  color: #193C67;
+}
+
+.studio-shell .studio-language-option svg {
+  flex-shrink: 0;
+  color: #66877A;
+}
+
+/* Mobile header spacing and dropdown positioning. */
+@media (max-width: 767px) {
+  .studio-shell .studio-header {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .studio-shell .studio-header > div:first-child {
+    min-width: 0;
+    flex: 1;
+    gap: 6px;
+  }
+
+  .studio-shell .studio-header-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-shell .studio-header-language {
+    margin-left: 5px;
+    margin-right: 5px;
+  }
+
+  .studio-shell .studio-header-language-menu {
+    top: calc(100% + 8px);
+    right: 0;
+    width: 165px;
+  }
+}
+
+@media (max-width: 360px) {
+  .studio-shell .studio-language-header-trigger {
+    min-width: 52px;
+    height: 34px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+}

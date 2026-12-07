@@ -5,8 +5,10 @@ import {
 } from 'react-router-dom'
 
 import MainLayout from '../layouts/MainLayout'
+import StudioLayout from '../layouts/StudioLayout'
 import AuthLayout from '../layouts/auth/AuthLayout'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
+import WorkspacePlaceholder from '../pages/studio/WorkspacePlaceholder'
 
 // =====================================================
 // LAZY LOADED PAGES
@@ -14,7 +16,9 @@ import ProtectedRoute from '../components/auth/ProtectedRoute'
 
 const HomePage = lazy(() => import('../pages/home/HomePage'))
 const MuseumPage = lazy(() => import('../pages/museum/MuseumPage'))
-const DesignStudioPage = lazy(() => import('../pages/design-studio/DesignStudioPage'))
+const ThreeDDesignEditor = lazy(() => import('../components/studio/ThreeDDesignEditor'))
+const OverviewPage = lazy(() => import('../pages/studio/OverviewPage'))
+const CeramicAIAssistantPage = lazy(() => import('../pages/studio/CeramicAIAssistantPage'))
 const HeritagePage = lazy(() => import('../pages/heritage/HeritagePage'))
 const AboutPage = lazy(() => import('../pages/about/AboutPage'))
 const DesignSystemPage = lazy(() => import('../pages/design-system/DesignSystemPage'))
@@ -126,16 +130,93 @@ const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           {
-            path: '/design-studio',
-            element: <LazyPage><DesignStudioPage /></LazyPage>,
-          },
-          {
             path: '/dashboard',
             element: <LazyPage><DashboardPage /></LazyPage>,
           },
           {
             path: '/settings',
             element: <LazyPage><SettingsPage /></LazyPage>,
+          },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------
+  // PROTECTED STUDIO WORKSPACE
+  // Uses its own sidebar and header instead of the website
+  // Navbar and Footer.
+  // ---------------------------------------------------
+
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <StudioLayout />,
+        children: [
+          {
+            path: '/design-studio',
+            element: <LazyPage><ThreeDDesignEditor /></LazyPage>,
+          },
+          {
+            path: '/design-studio/overview',
+            element: <LazyPage><OverviewPage /></LazyPage>,
+          },
+          {
+            path: '/design-studio/assistant',
+            element: (
+              <LazyPage>
+                <CeramicAIAssistantPage />
+              </LazyPage>
+            ),
+          },
+          {
+            path: '/design-studio/analysis',
+            element: (
+              <LazyPage>
+                <WorkspacePlaceholder
+                  title="AI Image Analysis"
+                  description="Upload a ceramic image to explore its visual characteristics, patterns, colours and potential design inspirations."
+                  eyebrow="Visual Intelligence"
+                />
+              </LazyPage>
+            ),
+          },
+          {
+            path: '/design-studio/heritage',
+            element: (
+              <LazyPage>
+                <WorkspacePlaceholder
+                  title="Ceramic Heritage"
+                  description="Discover the history, artistic traditions, cultural stories and craftsmanship behind Chinese ceramics."
+                  eyebrow="Explore Chinese Heritage"
+                />
+              </LazyPage>
+            ),
+          },
+          {
+            path: '/design-studio/my-designs',
+            element: (
+              <LazyPage>
+                <WorkspacePlaceholder
+                  title="My Designs"
+                  description="Access your saved ceramic designs and continue developing your creative collection."
+                  eyebrow="Personal Collection"
+                />
+              </LazyPage>
+            ),
+          },
+          {
+            path: '/design-studio/recent',
+            element: (
+              <LazyPage>
+                <WorkspacePlaceholder
+                  title="Recent Activities"
+                  description="Return to your recently visited workspaces and continue your latest creative activities."
+                  eyebrow="Your Recent Work"
+                />
+              </LazyPage>
+            ),
           },
         ],
       },
