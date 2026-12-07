@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { authApi } from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Forgot Password Page
@@ -23,6 +24,7 @@ import { authApi } from '../../lib/api'
  * in localStorage or exposed in the URL.
  */
 function ForgotPasswordPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const [step, setStep] = useState<'email' | 'otp'>('email')
@@ -59,12 +61,12 @@ function ForgotPasswordPage() {
 
       setStep('otp')
       setCountdown(response.retryAfterSeconds)
-      setSuccess(response.message)
+      setSuccess(t('auth.forgot.codeSentSuccess'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to request a password recovery code.',
+          : t('auth.forgot.requestError'),
       )
     } finally {
       setIsSubmitting(false)
@@ -78,7 +80,7 @@ function ForgotPasswordPage() {
     setSuccess('')
 
     if (!/^\d{6}$/.test(code)) {
-      setError('Please enter the complete six-digit verification code.')
+      setError(t('auth.forgot.invalidOtp'))
       return
     }
 
@@ -98,7 +100,7 @@ function ForgotPasswordPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to verify the recovery code.',
+          : t('auth.forgot.verifyError'),
       )
     } finally {
       setIsSubmitting(false)
@@ -119,12 +121,12 @@ function ForgotPasswordPage() {
 
       setCountdown(response.retryAfterSeconds)
       setCode('')
-      setSuccess(response.message)
+      setSuccess(t('auth.forgot.codeSentSuccess'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to send a new verification code.',
+          : t('auth.forgot.resendError'),
       )
     } finally {
       setIsResending(false)
@@ -149,17 +151,17 @@ function ForgotPasswordPage() {
         </div>
 
         <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A17B49]">
-          Account Recovery
+          {t('auth.forgot.eyebrow')}
         </span>
 
         <h1 className="font-serif text-3xl font-medium text-[#193C67] sm:text-4xl">
-          {step === 'email' ? 'Forgot Password?' : 'Verify Your Email'}
+          {step === 'email' ? t('auth.forgot.title') : t('auth.forgot.verifyTitle')}
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#687586]">
           {step === 'email'
-            ? 'Enter the email address associated with your account. We will send you a verification code to continue.'
-            : `Enter the six-digit verification code sent to ${email.trim()}.`}
+            ? t('auth.forgot.description')
+            : t('auth.forgot.verifyDescription', { email: email.trim() })}
         </p>
       </div>
 
@@ -190,7 +192,7 @@ function ForgotPasswordPage() {
               htmlFor="recovery-email"
               className="mb-2 block text-sm font-medium text-[#263B50]"
             >
-              Email Address
+              {t('auth.forgot.email')}
             </label>
 
             <div className="relative">
@@ -206,7 +208,7 @@ function ForgotPasswordPage() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="Enter your registered email"
+                placeholder={t('auth.forgot.emailPlaceholder')}
                 className="h-12 w-full rounded-lg border border-[#E2DDD3] bg-white pl-11 pr-4 text-sm text-[#263B50] outline-none transition placeholder:text-[#A0A8B1] focus:border-[#A17B49] focus:ring-2 focus:ring-[#A17B49]/10"
               />
             </div>
@@ -220,11 +222,11 @@ function ForgotPasswordPage() {
             {isSubmitting ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                Sending Code...
+                {t('auth.forgot.sending')}
               </>
             ) : (
               <>
-                Send Verification Code
+                {t('auth.forgot.sendCode')}
                 <ArrowRight size={17} />
               </>
             )}
@@ -237,7 +239,7 @@ function ForgotPasswordPage() {
               htmlFor="recovery-code"
               className="mb-2 block text-sm font-medium text-[#263B50]"
             >
-              Verification Code
+              {t('auth.forgot.otp')}
             </label>
 
             <input
@@ -252,12 +254,12 @@ function ForgotPasswordPage() {
               onChange={(event) =>
                 setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
               }
-              placeholder="Enter 6-digit code"
+              placeholder={t('auth.forgot.otpPlaceholder')}
               className="h-14 w-full rounded-lg border border-[#E2DDD3] bg-white px-4 text-center text-xl font-semibold tracking-[0.45em] text-[#193C67] outline-none transition placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-[#A0A8B1] focus:border-[#A17B49] focus:ring-2 focus:ring-[#A17B49]/10"
             />
 
             <p className="mt-2 text-xs text-[#89929D]">
-              The verification code expires after 5 minutes.
+              {t('auth.forgot.otpExpiry')}
             </p>
           </div>
 
@@ -269,11 +271,11 @@ function ForgotPasswordPage() {
             {isSubmitting ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                Verifying...
+                {t('auth.forgot.verifying')}
               </>
             ) : (
               <>
-                Verify Code
+                {t('auth.forgot.verifyCode')}
                 <ArrowRight size={17} />
               </>
             )}
@@ -291,8 +293,8 @@ function ForgotPasswordPage() {
               )}
               {!isResending && <RefreshCw size={14} />}
               {countdown > 0
-                ? `Resend code in ${countdown}s`
-                : 'Resend verification code'}
+                ? t('auth.forgot.resendCountdown', { count: countdown })
+                : t('auth.forgot.resend')}
             </button>
 
             <button
@@ -305,7 +307,7 @@ function ForgotPasswordPage() {
               }}
               className="text-xs text-[#7B8794] underline underline-offset-4 transition hover:text-[#193C67]"
             >
-              Change email address
+              {t('auth.forgot.changeEmail')}
             </button>
           </div>
         </form>
@@ -318,7 +320,7 @@ function ForgotPasswordPage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-[#193C67] transition hover:text-[#A17B49]"
         >
           <ArrowLeft size={16} />
-          Back to Sign In
+          {t('auth.forgot.back')}
         </Link>
       </div>
     </motion.div>

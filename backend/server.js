@@ -73,12 +73,32 @@ const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: 
 function requireAuth(req, res, next) {
   const h = req.headers.authorization || ''
   const token = h.startsWith('Bearer ') ? h.slice(7) : null
-  if (!token) return res.status(401).json({ error: 'Please log in first.' })
+
+  if (!token) {
+    return res.status(401).json({ error: 'Please log in first.' })
+  }
+
   try {
-    req.userId = jwt.verify(token, process.env.JWT_SECRET).id
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    // Reject tokens whose account no longer exists in the database.
+    // This also invalidates previously issued JWTs after account deletion.
+    const existingUser = db.prepare(
+      'SELECT id FROM users WHERE id = ?'
+    ).get(decoded.id)
+
+    if (!existingUser) {
+      return res.status(401).json({
+        error: 'This account no longer exists. Please log in again.',
+      })
+    }
+
+    req.userId = existingUser.id
     next()
   } catch {
-    res.status(401).json({ error: 'Session expired. Please log in again.' })
+    return res.status(401).json({
+      error: 'Session expired. Please log in again.',
+    })
   }
 }
 
@@ -554,6 +574,125 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(req.userId)
   if (!user) return res.status(404).json({ error: 'User not found.' })
   res.json({ user: { id: user.id, name: user.name, email: user.email } })
+})
+
+// ---------- Update Current User Profile ----------
+// Only the authenticated user can update their own display name.
+// Email and password changes are intentionally excluded from this endpoint.
+app.put('/api/auth/profile', requireAuth, (req, res) => {
+  const { name } = req.body || {}
+
+  // Validate the supplied name before writing to the database.
+  if (typeof name !== 'string') {
+    return res.status(400).json({ error: 'Name is required.' })
+  }
+
+  const normalizedName = name.trim()
+
+  if (normalizedName.length < 2 || normalizedName.length > 100) {
+    return res.status(400).json({
+      error: 'Name must be between 2 and 100 characters.',
+    })
+  }
+
+  try {
+    // Always use the authenticated user ID from the verified JWT.
+    const existingUser = db.prepare(
+      'SELECT id FROM users WHERE id = ?'
+    ).get(req.userId)
+
+    if (!existingUser) {
+      return res.status(404).json({ error: 'User not found.' })
+    }
+
+    db.prepare(
+      'UPDATE users SET name = ? WHERE id = ?'
+    ).run(normalizedName, req.userId)
+
+    // Return the updated public profile without exposing password_hash.
+    const updatedUser = db.prepare(
+      'SELECT id, name, email FROM users WHERE id = ?'
+    ).get(req.userId)
+
+    return res.json({
+      user: {
+        id: updatedUser.id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+      },
+    })
+  } catch (error) {
+    console.error('Profile update failed:', error.message)
+    return res.status(500).json({
+      error: 'Unable to update profile. Please try again.',
+    })
+  }
+})
+
+// ---------- Delete Current User Account ----------
+// Requires the current password before permanently deleting account data.
+app.delete('/api/auth/account', requireAuth, authRateLimiter, (req, res) => {
+  const { currentPassword } = req.body || {}
+
+  if (typeof currentPassword !== 'string' || !currentPassword) {
+    return res.status(400).json({
+      error: 'Current password is required to delete your account.',
+    })
+  }
+
+  const user = db.prepare(
+    'SELECT id, password_hash FROM users WHERE id = ?'
+  ).get(req.userId)
+
+  if (!user) {
+    return res.status(401).json({
+      error: 'This account no longer exists. Please log in again.',
+    })
+  }
+
+  // Verify account ownership before performing any destructive operation.
+  if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
+    return res.status(401).json({
+      error: 'Current password is incorrect.',
+    })
+  }
+
+  try {
+    // Keep all deletion operations atomic. Any failure triggers a rollback.
+    db.exec('BEGIN IMMEDIATE')
+
+    // Explicitly remove related records rather than relying on foreign keys.
+    db.prepare('DELETE FROM designs WHERE user_id = ?').run(req.userId)
+    db.prepare('DELETE FROM email_otps WHERE user_id = ?').run(req.userId)
+    db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').run(req.userId)
+
+    // Delete only the authenticated user's account.
+    const result = db.prepare(
+      'DELETE FROM users WHERE id = ?'
+    ).run(req.userId)
+
+    if (Number(result.changes) !== 1) {
+      throw new Error('Account deletion did not affect exactly one user.')
+    }
+
+    db.exec('COMMIT')
+
+    return res.json({
+      message: 'Your account and associated data have been permanently deleted.',
+    })
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK')
+    } catch (rollbackError) {
+      console.error('Account deletion rollback failed:', rollbackError.message)
+    }
+
+    console.error('Account deletion failed:', error.message)
+
+    return res.status(500).json({
+      error: 'Unable to delete your account. Please try again.',
+    })
+  }
 })
 
 // ---------- Designs ----------

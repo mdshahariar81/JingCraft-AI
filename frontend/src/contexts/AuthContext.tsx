@@ -46,6 +46,17 @@ interface AuthContextValue {
     password?: string,
   ) => Promise<ResendOtpResponse>
 
+  // Change the password using the current authenticated session.
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<{ message: string }>
+
+  updateProfile: (name: string) => Promise<{ user: AuthUser }>
+
+  // Permanently delete the current user's account after password verification.
+  deleteAccount: (currentPassword: string) => Promise<{ message: string }>
+
   logout: () => void
 }
 
@@ -198,6 +209,55 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [],
   )
 
+  /**
+   * Change the authenticated user's password.
+   *
+   * The backend validates the current password and new password policy.
+   * The returned message is passed to the Settings page for feedback.
+   */
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      if (!token) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
+
+      return authApi.changePassword(token, currentPassword, newPassword)
+    },
+    [token],
+  )
+
+  /**
+   * Update the authenticated user's profile.
+   * Synchronize global user state with the backend response.
+   */
+  const updateProfile = useCallback(
+    async (name: string) => {
+      if (!token) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
+
+      const response = await authApi.updateProfile(token, name)
+      setUser(response.user)
+      return response
+    },
+    [token],
+  )
+
+  /**
+   * Permanently delete the authenticated user's account.
+   * The backend verifies the password and deletes all associated records.
+   */
+  const deleteAccount = useCallback(
+    async (currentPassword: string) => {
+      if (!token) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
+
+      return authApi.deleteAccount(token, currentPassword)
+    },
+    [token],
+  )
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -209,6 +269,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       verifyLogin,
       verifyRegistration,
       resendOtp,
+      changePassword,
+      updateProfile,
+      deleteAccount,
       logout,
     }),
     [
@@ -220,6 +283,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       verifyLogin,
       verifyRegistration,
       resendOtp,
+      changePassword,
+      updateProfile,
+      deleteAccount,
       logout,
     ],
   )

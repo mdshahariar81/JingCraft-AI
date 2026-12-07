@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { authApi } from '../../lib/api'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Reset Password Page
@@ -27,6 +28,7 @@ import { authApi } from '../../lib/api'
  * policy. Frontend validation is only for user experience.
  */
 function ResetPasswordPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -49,12 +51,12 @@ function ResetPasswordPage() {
 
   // Match the backend password policy.
   const passwordChecks = [
-    { label: 'At least 8 characters', valid: password.length >= 8 },
-    { label: 'One uppercase letter', valid: /[A-Z]/.test(password) },
-    { label: 'One lowercase letter', valid: /[a-z]/.test(password) },
-    { label: 'One number', valid: /[0-9]/.test(password) },
+    { label: t('auth.register.passwordRules.length'), valid: password.length >= 8 },
+    { label: t('auth.register.passwordRules.uppercase'), valid: /[A-Z]/.test(password) },
+    { label: t('auth.register.passwordRules.lowercase'), valid: /[a-z]/.test(password) },
+    { label: t('auth.register.passwordRules.number'), valid: /[0-9]/.test(password) },
     {
-      label: 'One special character',
+      label: t('auth.register.passwordRules.special'),
       valid: /[^A-Za-z0-9\\s]/.test(password),
     },
   ]
@@ -78,19 +80,18 @@ function ResetPasswordPage() {
         </div>
 
         <h1 className="font-serif text-3xl font-medium text-[#193C67]">
-          Recovery Session Expired
+          {t('auth.reset.expiredTitle')}
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#687586]">
-          Your password recovery session is missing or has expired.
-          Please request a new verification code to continue.
+          {t('auth.reset.expiredDescription')}
         </p>
 
         <Link
           to="/forgot-password"
           className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#193C67] text-sm font-semibold text-white transition hover:bg-[#244E7D]"
         >
-          Request a New Code
+          {t('auth.reset.requestNewCode')}
           <ArrowRight size={17} />
         </Link>
       </motion.div>
@@ -103,17 +104,17 @@ function ResetPasswordPage() {
 
     // Ensure the temporary recovery token is available before calling the API.
     if (!resetToken) {
-      setError('Your recovery session has expired. Please request a new code.')
+      setError(t('auth.reset.invalidSession'))
       return
     }
 
     if (!isPasswordValid) {
-      setError('Please meet all password requirements before continuing.')
+      setError(t('auth.reset.requirementsError'))
       return
     }
 
     if (password !== confirmPassword) {
-      setError('Your passwords do not match.')
+      setError(t('auth.reset.passwordMismatch'))
       return
     }
 
@@ -127,14 +128,14 @@ function ResetPasswordPage() {
         replace: true,
         state: {
           passwordResetSuccess:
-            'Your password has been reset successfully. Please sign in with your new password.',
+            t('auth.reset.success'),
         },
       })
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to reset your password. Please try again.',
+          : t('auth.reset.requestError'),
       )
     } finally {
       setIsSubmitting(false)
@@ -155,15 +156,15 @@ function ResetPasswordPage() {
         </div>
 
         <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A17B49]">
-          Secure Your Account
+          {t('auth.reset.eyebrow')}
         </span>
 
         <h1 className="font-serif text-3xl font-medium text-[#193C67] sm:text-4xl">
-          Create New Password
+          {t('auth.reset.title')}
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#687586]">
-          Choose a strong password that you have not used before.
+          {t('auth.reset.description')}
         </p>
       </div>
 
@@ -183,7 +184,7 @@ function ResetPasswordPage() {
             htmlFor="new-password"
             className="mb-2 block text-sm font-medium text-[#263B50]"
           >
-            New Password
+            {t('auth.reset.newPassword')}
           </label>
 
           <div className="relative">
@@ -200,14 +201,14 @@ function ResetPasswordPage() {
               maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Enter your new password"
+              placeholder={t('auth.reset.passwordPlaceholder')}
               className="h-12 w-full rounded-lg border border-[#E2DDD3] bg-white pl-11 pr-12 text-sm text-[#263B50] outline-none transition placeholder:text-[#A0A8B1] focus:border-[#A17B49] focus:ring-2 focus:ring-[#A17B49]/10"
             />
 
             <button
               type="button"
               onClick={() => setShowPassword((current) => !current)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('auth.register.hidePassword') : t('auth.register.showPassword')}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8793A1] transition hover:text-[#193C67]"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -218,7 +219,7 @@ function ResetPasswordPage() {
         {/* Password requirements */}
         <div className="rounded-lg border border-[#E7E1D5] bg-white/70 p-4">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#526276]">
-            Password Requirements
+            {t('auth.reset.requirementsTitle')}
           </p>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -245,7 +246,7 @@ function ResetPasswordPage() {
             htmlFor="confirm-password"
             className="mb-2 block text-sm font-medium text-[#263B50]"
           >
-            Confirm New Password
+            {t('auth.reset.confirmPassword')}
           </label>
 
           <div className="relative">
@@ -262,7 +263,7 @@ function ResetPasswordPage() {
               maxLength={128}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Confirm your new password"
+              placeholder={t('auth.reset.confirmPlaceholder')}
               className="h-12 w-full rounded-lg border border-[#E2DDD3] bg-white pl-11 pr-12 text-sm text-[#263B50] outline-none transition placeholder:text-[#A0A8B1] focus:border-[#A17B49] focus:ring-2 focus:ring-[#A17B49]/10"
             />
 
@@ -272,7 +273,7 @@ function ResetPasswordPage() {
                 setShowConfirmPassword((current) => !current)
               }
               aria-label={
-                showConfirmPassword ? 'Hide password' : 'Show password'
+                showConfirmPassword ? t('auth.register.hideConfirmPassword') : t('auth.register.showConfirmPassword')
               }
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8793A1] transition hover:text-[#193C67]"
             >
@@ -293,8 +294,8 @@ function ResetPasswordPage() {
               }`}
             >
               {password === confirmPassword
-                ? 'Passwords match.'
-                : 'Passwords do not match.'}
+                ? t('auth.reset.passwordsMatch')
+                : t('auth.reset.passwordsDoNotMatch')}
             </p>
           )}
         </div>
@@ -311,11 +312,11 @@ function ResetPasswordPage() {
           {isSubmitting ? (
             <>
               <Loader2 size={18} className="animate-spin" />
-              Updating Password...
+              {t('auth.reset.submitting')}
             </>
           ) : (
             <>
-              Reset Password
+              {t('auth.reset.submit')}
               <ArrowRight size={17} />
             </>
           )}
@@ -328,7 +329,7 @@ function ResetPasswordPage() {
           className="inline-flex items-center gap-2 text-sm font-medium text-[#193C67] transition hover:text-[#A17B49]"
         >
           <ArrowLeft size={16} />
-          Back to Sign In
+          {t('auth.reset.backToLogin')}
         </Link>
       </div>
     </motion.div>

@@ -189,6 +189,40 @@ export const authApi = {
     })
   },
 
+  // Update the authenticated user's profile name.
+  // The backend returns the updated public user object.
+  updateProfile(token: string, name: string) {
+    return apiRequest<{ user: AuthUser }>('/api/auth/profile', {
+      method: 'PUT',
+      token,
+      body: JSON.stringify({ name }),
+    })
+  },
+
+  // Permanently delete the authenticated user's account.
+  // The backend verifies the current password and removes associated data.
+  deleteAccount(token: string, currentPassword: string) {
+    return apiRequest<{ message: string }>('/api/auth/account', {
+      method: 'DELETE',
+      token,
+      body: JSON.stringify({ currentPassword }),
+    })
+  },
+
+  // Change the authenticated user's password.
+  // The backend validates the current password and new password policy.
+  changePassword(
+    token: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    return apiRequest<{ message: string }>('/api/auth/change-password', {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ currentPassword, newPassword }),
+    })
+  },
+
   // Request a password reset OTP for an eligible email account.
   forgotPassword(email: string) {
     return apiRequest<ForgotPasswordResponse>('/api/auth/forgot-password', {

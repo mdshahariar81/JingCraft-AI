@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../../contexts/AuthContext'
+import { useTranslation } from 'react-i18next'
 
 interface LoginLocationState {
   from?: {
@@ -23,6 +24,7 @@ interface LoginLocationState {
 }
 
 function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const locationState = location.state as LoginLocationState | null
@@ -81,12 +83,12 @@ function LoginPage() {
       setIsOtpStep(true)
       setCountdown(60)
       setOtp('')
-      setSuccessMessage('A verification code has been sent to your email.')
+      setSuccessMessage(t('auth.login.otpSent'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to sign in. Please try again.',
+          : t('auth.login.signInError'),
       )
     } finally {
       setIsSubmitting(false)
@@ -107,7 +109,7 @@ function LoginPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Invalid verification code. Please try again.',
+          : t('auth.login.invalidOtp'),
       )
     } finally {
       setIsSubmitting(false)
@@ -130,12 +132,12 @@ function LoginPage() {
 
       setCountdown(response.retryAfterSeconds)
       setOtp('')
-      setSuccessMessage('A new verification code has been sent.')
+      setSuccessMessage(t('auth.login.otpResent'))
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to resend the verification code.',
+          : t('auth.login.resendError'),
       )
     } finally {
       setIsResending(false)
@@ -162,7 +164,7 @@ function LoginPage() {
       <div className="mb-9">
         <div className="mb-5 inline-flex items-center gap-2 text-[#A17B49]">
           <span className="text-[10px] font-semibold uppercase tracking-[0.25em]">
-            Your Creative Space
+            {t('auth.login.eyebrow')}
           </span>
         </div>
 
@@ -175,12 +177,11 @@ function LoginPage() {
               exit={{ opacity: 0, x: 8 }}
             >
               <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#193C67] sm:text-[38px]">
-                Welcome Back
+                {t('auth.login.welcome')}
               </h2>
 
               <p className="mt-3 max-w-[360px] text-sm leading-7 text-[#77746C]">
-                Sign in to continue your journey through the art
-                and heritage of Chinese ceramics.
+                {t('auth.login.description')}
               </p>
             </motion.div>
           ) : (
@@ -191,11 +192,11 @@ function LoginPage() {
               exit={{ opacity: 0, x: 8 }}
             >
               <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#193C67] sm:text-[38px]">
-                Verify Your Email
+                {t('auth.login.verifyTitle')}
               </h2>
 
               <p className="mt-3 max-w-[360px] text-sm leading-7 text-[#77746C]">
-                Enter the six-digit verification code sent to your email.
+                {t('auth.login.verifyDescription')}
               </p>
             </motion.div>
           )}
@@ -229,7 +230,7 @@ function LoginPage() {
                 htmlFor="login-email"
                 className="mb-2 block text-xs font-semibold tracking-wide text-[#344252]"
               >
-                Email Address
+                {t('auth.login.email')}
               </label>
 
               <div className="relative">
@@ -243,7 +244,7 @@ function LoginPage() {
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="Enter your email address"
+                  placeholder={t('auth.login.emailPlaceholder')}
                   value={email}
                   onChange={(event) => {
                     setEmail(event.target.value)
@@ -262,7 +263,7 @@ function LoginPage() {
                 htmlFor="login-password"
                 className="mb-2 block text-xs font-semibold tracking-wide text-[#344252]"
               >
-                Password
+                {t('auth.login.password')}
               </label>
 
               <div className="relative">
@@ -276,7 +277,7 @@ function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   autoComplete="current-password"
-                  placeholder="Enter your password"
+                  placeholder={t('auth.login.passwordPlaceholder')}
                   value={password}
                   onChange={(event) => {
                     setPassword(event.target.value)
@@ -291,7 +292,7 @@ function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}
                   disabled={isSubmitting}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-[#928B7E] transition-colors hover:text-[#193C67]"
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -305,7 +306,7 @@ function LoginPage() {
                 to="/forgot-password"
                 className="text-xs font-semibold text-[#193C67] underline-offset-4 transition-colors hover:text-[#A17B49] hover:underline"
               >
-                Forgot Password?
+                {t('auth.login.forgotPassword')}
               </Link>
             </div>
 
@@ -335,11 +336,11 @@ function LoginPage() {
               {isSubmitting ? (
                 <>
                   <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Signing In...
+                  {t('auth.login.signingIn')}
                 </>
               ) : (
                 <>
-                  Continue
+                  {t('auth.login.continue')}
                   <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
                 </>
               )}
@@ -363,7 +364,7 @@ function LoginPage() {
 
                 <div className="min-w-0">
                   <p className="text-xs text-[#858074]">
-                    Verification code sent to
+                    {t('auth.login.codeSent')}
                   </p>
                   <p className="truncate text-sm font-semibold text-[#193C67]">
                     {email}
@@ -378,7 +379,7 @@ function LoginPage() {
                 htmlFor="login-otp"
                 className="mb-2 block text-xs font-semibold tracking-wide text-[#344252]"
               >
-                Six-Digit Verification Code
+                {t('auth.login.otpLabel')}
               </label>
 
               <input
@@ -400,7 +401,7 @@ function LoginPage() {
               />
 
               <p className="mt-2 text-xs text-[#858074]">
-                The code expires after 5 minutes.
+                {t('auth.login.otpExpiry')}
               </p>
             </div>
 
@@ -447,11 +448,11 @@ function LoginPage() {
               {isSubmitting ? (
                 <>
                   <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Verifying...
+                  {t('auth.login.verifying')}
                 </>
               ) : (
                 <>
-                  Verify & Continue
+                  {t('auth.login.verifyContinue')}
                   <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
                 </>
               )}
@@ -460,7 +461,7 @@ function LoginPage() {
             {/* Resend OTP */}
             <div className="text-center">
               <p className="text-sm text-[#77746C]">
-                Didn't receive the code?
+                {t('auth.login.didNotReceive')}
               </p>
 
               <button
@@ -470,10 +471,10 @@ function LoginPage() {
                 className="mt-2 text-sm font-semibold text-[#193C67] underline-offset-4 transition-colors hover:text-[#A17B49] hover:underline disabled:cursor-not-allowed disabled:text-[#A6A196] disabled:no-underline"
               >
                 {isResending
-                  ? 'Sending...'
+                  ? t('auth.login.sending')
                   : countdown > 0
-                    ? `Resend code in ${countdown}s`
-                    : 'Resend verification code'}
+                    ? t('auth.login.resendCountdown', { count: countdown })
+                    : t('auth.login.resend')}
               </button>
             </div>
 
@@ -485,7 +486,7 @@ function LoginPage() {
               className="flex w-full items-center justify-center gap-2 pt-2 text-sm text-[#77746C] transition-colors hover:text-[#193C67] disabled:opacity-50"
             >
               <ArrowLeft size={15} />
-              Back to Sign In
+              {t('auth.login.back')}
             </button>
           </motion.form>
         )}
@@ -495,12 +496,12 @@ function LoginPage() {
       {!isOtpStep && (
         <div className="mt-7 text-center">
           <p className="text-sm text-[#77746C]">
-            Don't have an account?{' '}
+            {t('auth.login.noAccount')}{' '}
             <Link
               to="/register"
               className="font-semibold text-[#193C67] underline-offset-4 hover:text-[#A17B49] hover:underline"
             >
-              Create Account
+              {t('auth.login.createAccount')}
             </Link>
           </p>
         </div>
@@ -510,7 +511,7 @@ function LoginPage() {
       <div className="mt-9 flex items-center justify-center gap-2 border-t border-[#DED8CB] pt-6">
         <ShieldCheck size={16} className="shrink-0 text-[#A17B49]" />
         <span className="text-[11px] text-[#858074]">
-          Your account is protected by secure authentication.
+          {t('auth.login.security')}
         </span>
       </div>
     </motion.div>
