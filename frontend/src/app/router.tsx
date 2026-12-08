@@ -16,7 +16,7 @@ import WorkspacePlaceholder from '../pages/studio/WorkspacePlaceholder'
 
 const HomePage = lazy(() => import('../pages/home/HomePage'))
 const MuseumPage = lazy(() => import('../pages/museum/MuseumPage'))
-const ThreeDDesignEditor = lazy(() => import('../components/studio/ThreeDDesignEditor'))
+const ThreeDDesignEditorV2 = lazy(() => import('../components/studio/ThreeDDesignEditorV2'))
 const OverviewPage = lazy(() => import('../pages/studio/OverviewPage'))
 const CeramicAIAssistantPage = lazy(() => import('../pages/studio/CeramicAIAssistantPage'))
 const HeritagePage = lazy(() => import('../pages/heritage/HeritagePage'))
@@ -156,7 +156,7 @@ const router = createBrowserRouter([
         children: [
           {
             path: '/design-studio',
-            element: <LazyPage><ThreeDDesignEditor /></LazyPage>,
+            element: <LazyPage><ThreeDDesignEditorV2 /></LazyPage>,
           },
           {
             path: '/design-studio/overview',

@@ -66,6 +66,7 @@ function StudioLayout() {
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const { i18n } = useTranslation()
   const location = useLocation()
+  const isAssistantRoute = location.pathname.startsWith('/design-studio/assistant')
 
   const currentLanguage = i18n.language.startsWith('zh') ? 'zh-CN' : 'en'
 
@@ -170,7 +171,11 @@ function StudioLayout() {
   )
 
   return (
-    <div className="studio-shell flex min-h-screen">
+    <div
+      className={`studio-shell ${
+        isAssistantRoute ? 'studio-shell-assistant' : 'studio-shell-scrollable'
+      } flex min-h-screen`}
+    >
       {/* Desktop sidebar */}
       <aside className="studio-sidebar hidden w-[260px] shrink-0 flex-col border-r lg:flex">
         {sidebarContent}
