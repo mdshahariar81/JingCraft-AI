@@ -250,3 +250,147 @@ export const authApi = {
     })
   },
 }
+
+
+// ---------- Ceramic AI Assistant API ----------
+
+export interface AssistantChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface AssistantChatResponse {
+  reply: string
+}
+
+/**
+ * Sends a message and conversation history to the authenticated AI endpoint.
+ *
+ * Backend contract:
+ * POST /api/ai/chat
+ * Request: { message, history }
+ * Response: { reply }
+ *
+ * The backend handles Gemini communication securely.
+ * The API key must never be exposed to this frontend.
+ */
+export const assistantApi = {
+  /**
+   * Streams an AI response through the authenticated SSE endpoint.
+   *
+   * Backend contract:
+   * POST /api/ai/chat/stream
+   * Request: { message, history }
+   * SSE events: { text }, { done }, or { error }
+   *
+   * onChunk receives each text fragment as it arrives.
+   * AbortSignal can stop the frontend request.
+   */
+  async streamMessage(
+    token: string,
+    message: string,
+    history: AssistantChatMessage[],
+    onChunk: (text: string) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/api/ai/chat/stream`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify({ message, history }),
+      signal,
+    })
+
+    if (!response.ok) {
+      const data: unknown = await response.json().catch(() => null)
+      const errorMessage =
+        typeof data === 'object' &&
+        data !== null &&
+        'error' in data &&
+        typeof data.error === 'string'
+          ? data.error
+          : `Request failed with status ${response.status}`
+
+      throw new Error(errorMessage)
+    }
+
+    if (!response.body) {
+      throw new Error('Streaming is not supported by this response.')
+    }
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let isComplete = false
+
+    const processEvent = (event: string) => {
+      const dataLines = event
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trim())
+
+      if (dataLines.length === 0) return
+
+      const payload = JSON.parse(dataLines.join('\n')) as {
+        text?: string
+        done?: boolean
+        error?: string
+      }
+
+      if (payload.error) throw new Error(payload.error)
+
+      if (typeof payload.text === 'string' && payload.text.length > 0) {
+        onChunk(payload.text)
+      }
+
+      if (payload.done) isComplete = true
+    }
+
+    try {
+      while (!isComplete) {
+        const { value, done } = await reader.read()
+
+        if (done) {
+          buffer += decoder.decode()
+          break
+        }
+
+        buffer += decoder.decode(value, { stream: true })
+
+        while (true) {
+          const separator = /\r?\n\r?\n/.exec(buffer)
+          if (!separator || separator.index === undefined) break
+
+          const event = buffer.slice(0, separator.index)
+          buffer = buffer.slice(separator.index + separator[0].length)
+
+          processEvent(event)
+          if (isComplete) break
+        }
+      }
+
+      if (!isComplete && buffer.trim()) processEvent(buffer)
+
+      if (!isComplete && !signal?.aborted) {
+        throw new Error('The streaming connection ended unexpectedly.')
+      }
+    } finally {
+      reader.releaseLock()
+    }
+  },
+
+  sendMessage(
+    token: string,
+    message: string,
+    history: AssistantChatMessage[],
+  ) {
+    return apiRequest<AssistantChatResponse>('/api/ai/chat', {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ message, history }),
+    })
+  },
+}

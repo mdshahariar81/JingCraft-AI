@@ -9,6 +9,10 @@ import fs from 'node:fs'
 import { randomBytes, createHash } from 'node:crypto'
 import { createAndSendOtp, verifyOtp } from './services/otpService.js'
 import { validatePassword } from './utils/passwordValidator.js'
+import {
+  generateAssistantReply,
+  generateAssistantReplyStream,
+} from './services/geminiService.js'
 
 if (!process.env.JWT_SECRET) {
   console.error('Missing JWT_SECRET in .env')
@@ -725,6 +729,154 @@ app.delete('/api/designs/:id', requireAuth, (req, res) => {
   const info = db.prepare('DELETE FROM designs WHERE id = ? AND user_id = ?').run(Number(req.params.id), req.userId)
   if (info.changes === 0) return res.status(404).json({ error: 'Design not found.' })
   res.json({ ok: true })
+})
+
+
+// ---------- Gemini AI Chat API ----------
+const aiRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many AI requests. Please try again shortly.' },
+})
+
+// ---------- Gemini AI Streaming Chat API ----------
+app.post('/api/ai/chat/stream', requireAuth, aiRateLimiter, async (req, res) => {
+  const { message, history = [] } = req.body || {}
+
+  if (typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ error: 'Please enter a message.' })
+  }
+
+  if (message.length > 4000) {
+    return res.status(400).json({ error: 'Message is too long.' })
+  }
+
+  if (!Array.isArray(history) || history.length > 20) {
+    return res.status(400).json({ error: 'Invalid conversation history.' })
+  }
+
+  const validHistory = history.every((item) =>
+    item &&
+    ['user', 'assistant'].includes(item.role) &&
+    typeof item.content === 'string' &&
+    item.content.trim().length > 0 &&
+    item.content.length <= 4000
+  )
+
+  if (!validHistory) {
+    return res.status(400).json({
+      error: 'Conversation history contains invalid messages.',
+    })
+  }
+
+  // Set SSE headers so the frontend can receive incremental text chunks.
+  res.status(200)
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-cache, no-transform')
+  res.setHeader('Connection', 'keep-alive')
+  res.setHeader('X-Accel-Buffering', 'no')
+  res.flushHeaders()
+
+  let clientDisconnected = false
+  let streamIterator = null
+
+  // Request iterator cleanup when the browser disconnects.
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      clientDisconnected = true
+
+      if (streamIterator) {
+        void streamIterator.return().catch((error) => {
+          console.error('Gemini stream cleanup failed:', error.message)
+        })
+      }
+    }
+  })
+
+  try {
+    const messages = [
+      ...history,
+      { role: 'user', content: message.trim() },
+    ]
+
+    streamIterator = await generateAssistantReplyStream(messages)
+
+    while (!clientDisconnected && !res.destroyed) {
+      const { value: chunk, done } = await streamIterator.next()
+
+      if (done) break
+      if (clientDisconnected || res.destroyed) break
+
+      res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`)
+    }
+
+    if (!clientDisconnected && !res.destroyed) {
+      res.write(`data: ${JSON.stringify({ done: true })}\n\n`)
+      res.end()
+    }
+  } catch (error) {
+    console.error('Gemini streaming request failed:', error.message)
+
+    if (!clientDisconnected && !res.destroyed) {
+      res.write(`data: ${JSON.stringify({
+        error: 'The AI assistant is temporarily unavailable. Please try again.',
+      })}\n\n`)
+      res.end()
+    }
+  } finally {
+    if (streamIterator) {
+      await streamIterator.return().catch((error) => {
+        console.error('Gemini stream cleanup failed:', error.message)
+      })
+    }
+  }
+})
+
+app.post('/api/ai/chat', requireAuth, aiRateLimiter, async (req, res) => {
+  const { message, history = [] } = req.body || {}
+
+  if (typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ error: 'Please enter a message.' })
+  }
+
+  if (message.length > 4000) {
+    return res.status(400).json({ error: 'Message is too long.' })
+  }
+
+  if (!Array.isArray(history) || history.length > 20) {
+    return res.status(400).json({ error: 'Invalid conversation history.' })
+  }
+
+  const validHistory = history.every((item) =>
+    item &&
+    ['user', 'assistant'].includes(item.role) &&
+    typeof item.content === 'string' &&
+    item.content.trim().length > 0 &&
+    item.content.length <= 4000
+  )
+
+  if (!validHistory) {
+    return res.status(400).json({ error: 'Conversation history contains invalid messages.' })
+  }
+
+  try {
+    const messages = [
+      ...history,
+      { role: 'user', content: message.trim() },
+    ]
+
+    const reply = await generateAssistantReply(messages)
+
+    return res.json({ reply })
+  } catch (error) {
+    console.error('Gemini chat request failed:', error.message)
+
+    return res.status(502).json({
+      error: 'The AI assistant is temporarily unavailable. Please try again.',
+    })
+  }
 })
 
 // ---------- AI preview (keyword based, not real generative AI) ----------

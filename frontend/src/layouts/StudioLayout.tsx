@@ -172,13 +172,13 @@ function StudioLayout() {
   return (
     <div className="studio-shell flex min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="studio-sidebar hidden w-[260px] shrink-0 flex-col border-r md:flex">
+      <aside className="studio-sidebar hidden w-[260px] shrink-0 flex-col border-r lg:flex">
         {sidebarContent}
       </aside>
 
       {/* Mobile navigation drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
             aria-label="Close navigation overlay"
@@ -215,7 +215,7 @@ function StudioLayout() {
               aria-label="Open navigation menu"
               aria-expanded={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen(true)}
-              className="rounded-lg p-2 text-[#193C67] transition-colors hover:bg-[#EDE9DF] md:hidden"
+              className="rounded-lg p-2 text-[#193C67] transition-colors hover:bg-[#EDE9DF] lg:hidden"
             >
               <Menu size={21} />
             </button>

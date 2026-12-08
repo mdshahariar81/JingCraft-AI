@@ -1,21 +1,31 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
 import {
+  assistantApi,
+  type AssistantChatMessage,
+} from '../../lib/api'
+import {
   ArrowUp,
   BookOpen,
+  Check,
   ChevronDown,
+  Copy,
   Menu,
   MessageSquare,
   Plus,
+  Pencil,
   Search,
+  RefreshCw,
   Trash2,
   X,
 } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 interface ChatMessage {
   id: number
   content: string
-  role: 'user'
+  role: 'user' | 'assistant'
 }
 
 interface Conversation {
@@ -64,7 +74,7 @@ function readConversations(): Conversation[] {
 }
 
 function CeramicAIAssistantPage() {
-  const { user } = useAuth()
+  const { user, token } = useAuth()
 
   // Generate initials from the authenticated user's name.
   const userInitials = (user?.name || 'User')
@@ -79,8 +89,111 @@ function CeramicAIAssistantPage() {
   const [input, setInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [isHistoryOpen, setIsHistoryOpen] = useState(true)
+  const [isSending, setIsSending] = useState(false)
+  const [apiError, setApiError] = useState('')
+  const [copiedMessageId, setCopiedMessageId] = useState<number | null>(null)
+  const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
+  const [failedRequest, setFailedRequest] = useState<{
+    conversationId: number
+    content: string
+    history: AssistantChatMessage[]
+    assistantMessageId?: number
+  } | null>(null)
 
   const conversationEndRef = useRef<HTMLDivElement>(null)
+
+  // Tracks the active streaming request so the user can stop generation.
+  const abortControllerRef = useRef<AbortController | null>(null)
+
+  /**
+   * Creates or clears an assistant message, then appends incoming text chunks.
+   *
+   * The backend streams SSE events from Gemini.
+   * Existing assistant messages can be reused for Retry and Regenerate.
+   */
+  async function streamAssistantResponse(
+    conversationId: number,
+    content: string,
+    history: AssistantChatMessage[],
+    assistantMessageId?: number,
+  ): Promise<boolean> {
+    if (!token) throw new Error('Your session has expired. Please log in again.')
+
+    const controller = new AbortController()
+    const messageId = assistantMessageId ?? Date.now()
+    abortControllerRef.current = controller
+
+    // Add a placeholder or clear the existing response before streaming.
+    setConversations((current) =>
+      current.map((conversation) => {
+        if (conversation.id !== conversationId) return conversation
+
+        const existingMessage = conversation.messages.some(
+          (message) => message.id === messageId,
+        )
+
+        const updatedMessages = existingMessage
+          ? conversation.messages.map((message) =>
+              message.id === messageId
+                ? { ...message, content: '' }
+                : message,
+            )
+          : [
+              ...conversation.messages,
+              { id: messageId, content: '', role: 'assistant' as const },
+            ]
+
+        return {
+          ...conversation,
+          messages: updatedMessages,
+          updatedAt: Date.now(),
+        }
+      }),
+    )
+
+    try {
+      await assistantApi.streamMessage(
+        token,
+        content,
+        history,
+        (chunk) => {
+          if (controller.signal.aborted) return
+
+          setConversations((current) =>
+            current.map((conversation) =>
+              conversation.id === conversationId
+                ? {
+                    ...conversation,
+                    messages: conversation.messages.map((message) =>
+                      message.id === messageId
+                        ? { ...message, content: message.content + chunk }
+                        : message,
+                    ),
+                    updatedAt: Date.now(),
+                  }
+                : conversation,
+            ),
+          )
+        },
+        controller.signal,
+      )
+
+      return true
+    } catch (error) {
+      if (controller.signal.aborted) return false
+      throw error
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+      }
+    }
+  }
+
+  // Stop reading the current AI response without removing received text.
+  function handleStopGeneration() {
+    abortControllerRef.current?.abort()
+    setApiError('Generation stopped. You can retry to continue.')
+  }
 
   const activeConversation = conversations.find(
     (conversation) => conversation.id === activeConversationId,
@@ -99,7 +212,7 @@ function CeramicAIAssistantPage() {
       behavior: 'smooth',
       block: 'end',
     })
-  }, [messages.length, activeConversationId])
+  }, [messages.length, activeConversationId, isSending])
 
   // Start a new conversation without deleting previous conversations.
   const handleNewChat = () => {
@@ -107,12 +220,175 @@ function CeramicAIAssistantPage() {
     setInput('')
   }
 
-  // Save the user's message locally until the real AI API is connected.
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Load a user message into the composer for editing.
+  function handleEditMessage(message: ChatMessage) {
+    if (isSending) return
+    setEditingMessageId(message.id)
+    setInput(message.content)
+    setApiError('')
+  }
+
+  // Exit edit mode without changing the saved conversation.
+  function handleCancelEdit() {
+    setEditingMessageId(null)
+    setInput('')
+  }
+
+  // Retry an individual user message and discard dependent later turns.
+  async function handleRetryUserMessage(message: ChatMessage) {
+    if (!token || isSending || !activeConversation) return
+
+    const messageIndex = activeConversation.messages.findIndex(
+      (item) => item.id === message.id,
+    )
+
+    if (messageIndex < 0) return
+
+    const history: AssistantChatMessage[] = activeConversation.messages
+      .slice(0, messageIndex)
+      .map(({ role, content }) => ({ role, content }))
+
+    const existingAssistant = activeConversation.messages
+      .slice(messageIndex + 1)
+      .find((item) => item.role === 'assistant')
+
+    const assistantMessageId = existingAssistant?.id ?? Date.now() + 1
+
+    setConversations((current) =>
+      current.map((conversation) =>
+        conversation.id === activeConversation.id
+          ? {
+              ...conversation,
+              messages: conversation.messages.slice(0, messageIndex + 1),
+              updatedAt: Date.now(),
+            }
+          : conversation,
+      ),
+    )
+
+    setFailedRequest({
+      conversationId: activeConversation.id,
+      content: message.content,
+      history,
+      assistantMessageId,
+    })
+
+    setApiError('')
+    setIsSending(true)
+
+    try {
+      const completed = await streamAssistantResponse(
+        activeConversation.id,
+        message.content,
+        history,
+        assistantMessageId,
+      )
+
+      if (completed) setFailedRequest(null)
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to retry this message. Please try again.',
+      )
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  // Send the user's message to the authenticated Gemini chat endpoint.
+  // Send a user message and stream the assistant response into the conversation.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const content = input.trim()
-    if (!content) return
+    if (!content || isSending) return
+
+    if (!token) {
+      setApiError('Your session has expired. Please log in again.')
+      return
+    }
+
+    // Editing replaces the selected user message and removes dependent turns.
+    if (editingMessageId !== null) {
+      if (!activeConversation) {
+        setEditingMessageId(null)
+        setInput('')
+        return
+      }
+
+      const messageIndex = activeConversation.messages.findIndex(
+        (message) => message.id === editingMessageId && message.role === 'user',
+      )
+
+      if (messageIndex < 0) {
+        setEditingMessageId(null)
+        setInput('')
+        return
+      }
+
+      const history: AssistantChatMessage[] = activeConversation.messages
+        .slice(0, messageIndex)
+        .map(({ role, content }) => ({ role, content }))
+
+      const assistantMessageId = Date.now() + 1
+
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === activeConversation.id
+            ? {
+                ...conversation,
+                title: messageIndex === 0
+                  ? (content.length > 42 ? `${content.slice(0, 42)}...` : content)
+                  : conversation.title,
+                messages: [
+                  ...conversation.messages.slice(0, messageIndex),
+                  {
+                    ...conversation.messages[messageIndex],
+                    content,
+                  },
+                ],
+                updatedAt: Date.now(),
+              }
+            : conversation,
+        ),
+      )
+
+      setInput('')
+      setEditingMessageId(null)
+      setApiError('')
+      setFailedRequest({
+        conversationId: activeConversation.id,
+        content,
+        history,
+        assistantMessageId,
+      })
+      setIsSending(true)
+
+      try {
+        const completed = await streamAssistantResponse(
+          activeConversation.id,
+          content,
+          history,
+          assistantMessageId,
+        )
+
+        if (completed) setFailedRequest(null)
+      } catch (error) {
+        setApiError(
+          error instanceof Error
+            ? error.message
+            : 'The AI assistant is temporarily unavailable. Please try again.',
+        )
+      } finally {
+        setIsSending(false)
+      }
+
+      return
+    }
+
+    const conversationId = activeConversationId ?? Date.now()
+    const assistantMessageId = Date.now() + 1
 
     const message: ChatMessage = {
       id: Date.now(),
@@ -120,10 +396,17 @@ function CeramicAIAssistantPage() {
       role: 'user',
     }
 
+    const history: AssistantChatMessage[] = activeConversation
+      ? activeConversation.messages.map(({ role, content }) => ({
+          role,
+          content,
+        }))
+      : []
+
     if (activeConversation) {
       setConversations((current) =>
         current.map((conversation) =>
-          conversation.id === activeConversation.id
+          conversation.id === conversationId
             ? {
                 ...conversation,
                 messages: [...conversation.messages, message],
@@ -134,17 +417,137 @@ function CeramicAIAssistantPage() {
       )
     } else {
       const newConversation: Conversation = {
-        id: Date.now(),
+        id: conversationId,
         title: content.length > 42 ? `${content.slice(0, 42)}...` : content,
         messages: [message],
         updatedAt: Date.now(),
       }
 
       setConversations((current) => [newConversation, ...current])
-      setActiveConversationId(newConversation.id)
+      setActiveConversationId(conversationId)
     }
 
     setInput('')
+    setApiError('')
+    setFailedRequest({
+      conversationId,
+      content,
+      history,
+      assistantMessageId,
+    })
+    setIsSending(true)
+
+    try {
+      const completed = await streamAssistantResponse(
+        conversationId,
+        content,
+        history,
+        assistantMessageId,
+      )
+
+      if (completed) setFailedRequest(null)
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'The AI assistant is temporarily unavailable. Please try again.',
+      )
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  // Retry the last failed request without duplicating the user's message.
+  // Retry the last failed request without duplicating either message.
+  async function handleRetry() {
+    if (!failedRequest || !token || isSending) return
+
+    const request = failedRequest
+    setIsSending(true)
+    setApiError('')
+
+    try {
+      const completed = await streamAssistantResponse(
+        request.conversationId,
+        request.content,
+        request.history,
+        request.assistantMessageId,
+      )
+
+      if (completed) setFailedRequest(null)
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'The AI assistant is temporarily unavailable. Please try again.',
+      )
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  // Regenerate the latest assistant response using its original user prompt.
+  // Regenerate the latest assistant response using its original user prompt.
+  async function handleRegenerate(message: ChatMessage) {
+    if (!token || isSending || !activeConversation) return
+
+    const messageIndex = activeConversation.messages.findIndex(
+      (item) => item.id === message.id,
+    )
+
+    if (messageIndex < 1) return
+
+    const previousUserIndex = activeConversation.messages
+      .slice(0, messageIndex)
+      .findLastIndex((item) => item.role === 'user')
+
+    if (previousUserIndex < 0) return
+
+    const previousUserMessage = activeConversation.messages[previousUserIndex]
+    const history: AssistantChatMessage[] =
+      activeConversation.messages
+        .slice(0, previousUserIndex)
+        .map(({ role, content }) => ({ role, content }))
+
+    setFailedRequest({
+      conversationId: activeConversation.id,
+      content: previousUserMessage.content,
+      history,
+      assistantMessageId: message.id,
+    })
+
+    setIsSending(true)
+    setApiError('')
+
+    try {
+      const completed = await streamAssistantResponse(
+        activeConversation.id,
+        previousUserMessage.content,
+        history,
+        message.id,
+      )
+
+      if (completed) setFailedRequest(null)
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to regenerate the response. Please try again.',
+      )
+    } finally {
+      setIsSending(false)
+    }
+  }
+
+  // Copy an assistant response to the user's clipboard.
+  async function handleCopyResponse(message: ChatMessage) {
+    try {
+      await navigator.clipboard.writeText(message.content)
+      setCopiedMessageId(message.id)
+      window.setTimeout(() => setCopiedMessageId(null), 1800)
+    } catch {
+      setApiError('Unable to copy this response. Please try again.')
+    }
   }
 
   // Allow Enter to send and Shift + Enter to create a new line.
@@ -314,6 +717,26 @@ function CeramicAIAssistantPage() {
 
         {/* Only the conversation area scrolls. */}
         <div className="assistant-conversation">
+          {apiError && (
+            <div
+              role="alert"
+              className="mx-5 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              <p>{apiError}</p>
+              {failedRequest && (
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  disabled={isSending}
+                  className="mt-2 inline-flex items-center gap-2 font-semibold underline disabled:opacity-50"
+                >
+                  <RefreshCw size={14} />
+                  Retry
+                </button>
+              )}
+            </div>
+          )}
+
           {messages.length === 0 ? (
             <div className="assistant-welcome">
               <div className="assistant-welcome-eyebrow">
@@ -365,30 +788,128 @@ function CeramicAIAssistantPage() {
             </div>
           ) : (
             <div className="assistant-message-list">
-              {messages.map((message) => (
+              {messages.map((message, index) => (
                 <div className="assistant-conversation-turn" key={message.id}>
-                  {/* Keep each user message aligned to the right. */}
-                  <div className="assistant-message-row assistant-message-row-user">
-                    <div className="assistant-user-message">
-                      <p>{message.content}</p>
-                    </div>
-                    <div className="assistant-user-avatar" aria-label={`User: ${user?.name || "User"}`}>{userInitials}</div>
-                  </div>
+                  {message.role === 'user' ? (
+                    <div className="assistant-message-row assistant-message-row-user">
+                      <div className="assistant-user-message-group">
+                        <div className="assistant-user-message">
+                          <p>{message.content}</p>
+                        </div>
 
-                  {/* Reserve a separate response area directly below its question. */}
-                  <div className="assistant-message-row assistant-message-row-assistant">
-                    <div className="assistant-ai-avatar">J</div>
-                    <div className="assistant-ai-message">
-                      <span className="assistant-ai-message-label">
-                        JINGCRAFT ASSISTANT
-                      </span>
-                      <strong>AI connection not available yet.</strong>
-                      <p>
-                        Your message is saved locally. An AI-generated response
-                        will appear here after the backend integration is complete.
-                      </p>
+                        <div className="assistant-user-message-actions">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyResponse(message)}
+                            aria-label="Copy your message"
+                            title="Copy message"
+                          >
+                            {copiedMessageId === message.id ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleEditMessage(message)}
+                            disabled={isSending}
+                            aria-label="Edit your message"
+                            title="Edit message"
+                          >
+                            <Pencil size={14} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleRetryUserMessage(message)}
+                            disabled={isSending}
+                            aria-label="Retry this message"
+                            title="Retry message"
+                          >
+                            <RefreshCw size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        className="assistant-user-avatar"
+                        aria-label={`User: ${user?.name || 'User'}`}
+                      >
+                        {userInitials}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="assistant-message-row assistant-message-row-assistant">
+                      <div className="assistant-ai-avatar">J</div>
+                      <div className="assistant-ai-message">
+                        <span className="assistant-ai-message-label">
+                          JINGCRAFT ASSISTANT
+                        </span>
+                        <div className="assistant-markdown">
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            {message.content}
+                          </ReactMarkdown>
+                        </div>
+
+                        {isSending && index === messages.length - 1 && (
+                          <div className="assistant-stream-status">
+                            <span className="assistant-stream-wave" aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                            <span>Generating response...</span>
+                            <button
+                              type="button"
+                              onClick={handleStopGeneration}
+                              className="assistant-stream-stop"
+                              aria-label="Stop generating response"
+                            >
+                              <X size={13} />
+                              Stop
+                            </button>
+                          </div>
+                        )}
+
+                        {!isSending && (
+                        <div className="assistant-response-actions">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyResponse(message)}
+                            aria-label="Copy assistant response"
+                            title="Copy response"
+                          >
+                            {copiedMessageId === message.id ? (
+                              <Check size={14} />
+                            ) : (
+                              <Copy size={14} />
+                            )}
+                            <span>
+                              {copiedMessageId === message.id ? 'Copied' : 'Copy'}
+                            </span>
+                          </button>
+
+                          {index === messages.length - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleRegenerate(message)}
+                              disabled={isSending}
+                              aria-label="Regenerate response"
+                              title="Regenerate response"
+                            >
+                              <RefreshCw size={14} />
+                              <span>Regenerate</span>
+                            </button>
+                          )}
+                        </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
 
@@ -399,7 +920,19 @@ function CeramicAIAssistantPage() {
 
         {/* Composer stays below the independently scrolling conversation. */}
         <div className="assistant-composer-area">
-          <form className="assistant-composer" onSubmit={handleSubmit}>
+          <form
+            className={`assistant-composer${editingMessageId !== null ? ' assistant-composer-editing' : ''}`}
+            onSubmit={handleSubmit}
+          >
+            {editingMessageId !== null && (
+              <div className="assistant-editing-indicator">
+                <span><Pencil size={13} /> Editing message</span>
+                <button type="button" onClick={handleCancelEdit}>
+                  <X size={14} /> Cancel
+                </button>
+              </div>
+            )}
+
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
@@ -417,7 +950,7 @@ function CeramicAIAssistantPage() {
               <button
                 type="submit"
                 className="assistant-send-button"
-                disabled={!input.trim()}
+                disabled={!input.trim() || isSending}
                 aria-label="Send message"
               >
                 <ArrowUp size={19} strokeWidth={2.2} />
@@ -426,8 +959,8 @@ function CeramicAIAssistantPage() {
           </form>
 
           <p className="assistant-disclaimer">
-            Messages are stored locally in this browser. AI responses require
-            backend integration.
+            AI responses are generated by JingCraft Assistant. Conversations
+            are saved locally in this browser.
           </p>
         </div>
       </div>
