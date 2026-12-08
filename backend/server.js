@@ -6,6 +6,11 @@ import jwt from 'jsonwebtoken'
 import rateLimit from 'express-rate-limit'
 import { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
+import path from 'node:path'
+import upload, {
+  validateAvatarSignature,
+  handleAvatarUploadError,
+} from './middleware/avatarUpload.js'
 import { randomBytes, createHash } from 'node:crypto'
 import { createAndSendOtp, verifyOtp } from './services/otpService.js'
 import { validatePassword } from './utils/passwordValidator.js'
@@ -42,10 +47,30 @@ CREATE TABLE IF NOT EXISTS designs (
 );
 `)
 
+// ---------- Profile Photo Schema Migration ----------
+// Add the avatar path without changing existing user records.
+const userColumns = db.prepare('PRAGMA table_info(users)').all();
+
+if (!userColumns.some((column) => column.name === 'avatar_path')) {
+  db.exec('ALTER TABLE users ADD COLUMN avatar_path TEXT');
+}
+
 // ---------- App ----------
 const app = express()
 app.use(cors({ origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',') }))
 app.use(express.json({ limit: '100kb' }))
+
+// ---------- Profile Avatar Static Serving ----------
+// Serve only uploaded avatar images, not the entire uploads directory.
+app.use(
+  '/uploads/avatars',
+  express.static(path.resolve('uploads/avatars'), {
+    dotfiles: 'deny',
+    index: false,
+    maxAge: '1d',
+  })
+)
+
 
 // ---------- Authentication Rate Limits ----------
 const authRateLimiter = rateLimit({
@@ -273,8 +298,9 @@ app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase()
-  const user = db.prepare('SELECT id, name, email, email_verified FROM users WHERE email = ?')
-    .get(normalizedEmail)
+  const user = db.prepare(
+    'SELECT id, name, email, email_verified, avatar_path FROM users WHERE email = ?'
+  ).get(normalizedEmail)
 
   if (!user || !user.email_verified) {
     return res.status(401).json({ error: 'Invalid verification request.' })
@@ -286,7 +312,14 @@ app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
     return res.json({
       message: 'Login successful.',
       token: signToken(user.id),
-      user: { id: user.id, name: user.name, email: user.email },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatar_path
+          ? `/uploads/avatars/${user.avatar_path}`
+          : null,
+      },
     })
   } catch (error) {
     return res.status(400).json({ error: error.message })
@@ -575,9 +608,24 @@ app.post('/api/auth/change-password', requireAuth, authRateLimiter, (req, res) =
 
 // ---------- Current User ----------
 app.get('/api/auth/me', requireAuth, (req, res) => {
-  const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(req.userId)
-  if (!user) return res.status(404).json({ error: 'User not found.' })
-  res.json({ user: { id: user.id, name: user.name, email: user.email } })
+  const user = db.prepare(
+    'SELECT id, name, email, avatar_path FROM users WHERE id = ?'
+  ).get(req.userId)
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' })
+  }
+
+  res.json({
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatarUrl: user.avatar_path
+        ? `/uploads/avatars/${user.avatar_path}`
+        : null,
+    },
+  })
 })
 
 // ---------- Update Current User Profile ----------
@@ -917,6 +965,147 @@ app.post('/api/ai/preview', (req, res) => {
       prompt: prompt.trim(),
     },
   })
+})
+
+
+// ---------- Upload Current User Avatar ----------
+// Uploads an authenticated user's profile photo and stores its filename.
+// Request: multipart/form-data with the field name "avatar".
+const processAvatarUpload = (req, res, next) => {
+  upload.single('avatar')(req, res, (error) => {
+    if (error) {
+      return handleAvatarUploadError(error, req, res, next)
+    }
+
+    next()
+  })
+}
+
+app.post(
+  '/api/auth/avatar',
+  requireAuth,
+  processAvatarUpload,
+  validateAvatarSignature,
+  (req, res) => {
+    let newAvatarPath = null
+
+    try {
+      const existingUser = db.prepare(
+        'SELECT id, avatar_path FROM users WHERE id = ?'
+      ).get(req.userId)
+
+      if (!existingUser) {
+        fs.unlinkSync(req.file.path)
+        return res.status(404).json({ error: 'User not found.' })
+      }
+
+      newAvatarPath = req.file.path
+      const newFilename = req.file.filename
+
+      // Save the new avatar before removing the previous image.
+      db.prepare(
+        'UPDATE users SET avatar_path = ? WHERE id = ?'
+      ).run(newFilename, req.userId)
+
+      // Delete only the previous avatar inside the dedicated avatar directory.
+      const oldFilename = existingUser.avatar_path
+
+      if (
+        oldFilename &&
+        oldFilename !== newFilename &&
+        path.basename(oldFilename) === oldFilename &&
+        /\.(jpg|png|webp)$/i.test(oldFilename)
+      ) {
+        const oldAvatarPath = path.join(
+          path.resolve('uploads/avatars'),
+          oldFilename
+        )
+
+        if (fs.existsSync(oldAvatarPath)) {
+          fs.unlinkSync(oldAvatarPath)
+        }
+      }
+
+      return res.json({
+        message: 'Profile photo updated successfully.',
+        user: {
+          id: existingUser.id,
+          avatarUrl: `/uploads/avatars/${newFilename}`,
+        },
+      })
+    } catch (error) {
+      // Remove the newly uploaded image if the database update fails.
+      if (newAvatarPath && fs.existsSync(newAvatarPath)) {
+        try {
+          fs.unlinkSync(newAvatarPath)
+        } catch (cleanupError) {
+          console.error('Avatar cleanup failed:', cleanupError.message)
+        }
+      }
+
+      console.error('Avatar upload failed:', error.message)
+
+      return res.status(500).json({
+        error: 'Unable to update profile photo. Please try again.',
+      })
+    }
+  }
+)
+
+// ---------- Remove Current User Avatar ----------
+app.delete('/api/auth/avatar', requireAuth, (req, res) => {
+  try {
+    const user = db.prepare(
+      'SELECT avatar_path FROM users WHERE id = ?'
+    ).get(req.userId)
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' })
+    }
+
+    if (!user.avatar_path) {
+      return res.json({
+        message: 'No profile photo to remove.',
+        user: { avatarUrl: null },
+      })
+    }
+
+    const filename = user.avatar_path
+
+    // Clear the database reference for the authenticated user.
+    db.prepare(
+      'UPDATE users SET avatar_path = NULL WHERE id = ?'
+    ).run(req.userId)
+
+    // Delete only a valid image filename inside the avatar directory.
+    if (
+      path.basename(filename) === filename &&
+      /\.(jpg|png|webp)$/i.test(filename)
+    ) {
+      const avatarPath = path.join(
+        path.resolve('uploads/avatars'),
+        filename
+      )
+
+      if (fs.existsSync(avatarPath)) {
+        try {
+          fs.unlinkSync(avatarPath)
+        } catch (cleanupError) {
+          console.error('Avatar file cleanup failed:', cleanupError.message)
+        }
+      }
+    }
+
+    return res.json({
+      message: 'Profile photo removed successfully.',
+      user: { avatarUrl: null },
+    })
+  } catch (error) {
+    console.error('Avatar removal failed:', error.message)
+    return res.status(500).json({
+      error: 'Unable to remove profile photo. Please try again.',
+    })
+  }
 })
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found.' }))

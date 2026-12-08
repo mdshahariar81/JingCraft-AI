@@ -33,3 +33,9 @@ pnpm-debug.log*
 # Temporary files
 *.tmp
 *.temp
+
+# User uploaded profile images
+backend/uploads/
+
+# Local database backups
+backend/backups/

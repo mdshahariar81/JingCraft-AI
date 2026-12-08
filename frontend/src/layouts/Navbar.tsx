@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../contexts/AuthContext'
+import Avatar from '../components/ui/Avatar'
 
 // Main website navigation items.
 const navigationItems = [
@@ -42,14 +43,18 @@ function Navbar() {
     ? 'zh-CN'
     : 'en'
 
-  // Generate avatar initials because the current AuthUser API
-  // does not provide a profile image.
+  // Use the authenticated user's profile photo across the application.
+  // Fall back to the user's initials when no photo is available.
   const avatarInitials = user?.name
     ?.trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('') || 'U'
+
+  const avatarSrc = user?.avatarUrl
+    ? `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'}${user.avatarUrl}`
+    : undefined
 
   // Change the application language.
   const changeLanguage = async (language: 'en' | 'zh-CN') => {
@@ -269,9 +274,14 @@ function Navbar() {
                   aria-haspopup="menu"
                   className="flex items-center gap-2 rounded-full border border-border/70 bg-white/70 py-1.5 pl-1.5 pr-3 transition-colors hover:border-primary/30 hover:bg-white"
                 >
-                  <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
-                    {avatarInitials}
-                  </span>
+                  <Avatar
+                    src={avatarSrc}
+                    name={user.name || 'User'}
+                    fallback={avatarInitials}
+                    size="sm"
+                    className="bg-primary text-white"
+                    alt={`${user.name || 'User'} profile photo`}
+                  />
 
                   <span className="max-w-[110px] truncate text-sm font-medium text-ink">
                     {user.name}
@@ -422,9 +432,14 @@ function Navbar() {
                 <div className="flex flex-col gap-2">
 
                   <div className="flex items-center gap-3 rounded-xl bg-white/70 p-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                      {avatarInitials}
-                    </span>
+                    <Avatar
+                      src={avatarSrc}
+                      name={user.name || 'User'}
+                      fallback={avatarInitials}
+                      size="md"
+                      className="shrink-0 bg-primary text-white"
+                      alt={`${user.name || 'User'} profile photo`}
+                    />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-[#193C67]">

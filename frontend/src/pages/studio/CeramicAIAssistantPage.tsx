@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
+import Avatar from '../../components/ui/Avatar'
 import {
   assistantApi,
   type AssistantChatMessage,
@@ -833,12 +834,18 @@ function CeramicAIAssistantPage() {
                         </div>
                       </div>
 
-                      <div
+                      <Avatar
+                        src={
+                          user?.avatarUrl
+                            ? `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'}${user.avatarUrl}`
+                            : undefined
+                        }
+                        name={user?.name || 'User'}
+                        fallback={userInitials}
+                        size="sm"
                         className="assistant-user-avatar"
-                        aria-label={`User: ${user?.name || 'User'}`}
-                      >
-                        {userInitials}
-                      </div>
+                        alt={`${user?.name || 'User'} profile photo`}
+                      />
                     </div>
                   ) : (
                     <div className="assistant-message-row assistant-message-row-assistant">

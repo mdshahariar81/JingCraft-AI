@@ -19,6 +19,7 @@ export interface AuthUser {
   id: number
   name: string
   email: string
+  avatarUrl?: string | null
 }
 
 // Registration and login initial response.
@@ -83,10 +84,15 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { token, headers, ...requestOptions } = options
 
+  // Detect FormData so the browser can set the multipart boundary.
+  const isFormData =
+    typeof FormData !== 'undefined' &&
+    requestOptions.body instanceof FormData
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...requestOptions,
     headers: {
-      ...(requestOptions.body
+      ...(requestOptions.body && !isFormData
         ? { 'Content-Type': 'application/json' }
         : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -185,6 +191,36 @@ export const authApi = {
   getCurrentUser(token: string) {
     return apiRequest<{ user: AuthUser }>('/api/auth/me', {
       method: 'GET',
+      token,
+    })
+  },
+
+  // Upload the authenticated user's profile photo.
+  // The browser automatically sets the multipart/form-data boundary.
+  uploadAvatar(token: string, file: File) {
+    const formData = new FormData()
+    formData.append('avatar', file)
+
+    return apiRequest<{
+      message: string
+      user: {
+        id: number
+        avatarUrl: string
+      }
+    }>('/api/auth/avatar', {
+      method: 'POST',
+      token,
+      body: formData,
+    })
+  },
+
+  // Permanently remove the authenticated user's profile photo.
+  removeAvatar(token: string) {
+    return apiRequest<{
+      message: string
+      user: { avatarUrl: null }
+    }>('/api/auth/avatar', {
+      method: 'DELETE',
       token,
     })
   },

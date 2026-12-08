@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   Globe2,
+  ImagePlus,
   LockKeyhole,
   Trash2,
   UserRound,
@@ -14,7 +15,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 
 function SettingsPage() {
-  const { user, changePassword, logout, updateProfile, deleteAccount } = useAuth()
+  const { user, changePassword, logout, updateProfile, deleteAccount, uploadAvatar, removeAvatar } = useAuth()
   const { i18n } = useTranslation()
   const navigate = useNavigate()
 
@@ -24,11 +25,98 @@ function SettingsPage() {
   const [profileError, setProfileError] = useState('')
   const [profileSuccess, setProfileSuccess] = useState('')
 
+  // Track profile photo upload status and its temporary preview.
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
+  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
+  const [avatarSuccess, setAvatarSuccess] = useState('')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+
   // Keep the displayed profile name synchronized with the authenticated user.
   useEffect(() => {
     setProfileName(user?.name ?? '')
   }, [user?.name])
 
+
+  // Validate and upload the selected profile photo.
+  const handleAvatarUpload = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+
+    if (!file) return
+
+    setAvatarError('')
+    setAvatarSuccess('')
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+    if (!allowedTypes.includes(file.type)) {
+      setAvatarError('Please select a JPG, PNG or WebP image.')
+      return
+    }
+
+    if (file.size < 1024) {
+      setAvatarError('Image size must be at least 1 KB.')
+      return
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError('Image size must not exceed 2 MB.')
+      return
+    }
+
+    const previewUrl = URL.createObjectURL(file)
+
+    try {
+      setIsUploadingAvatar(true)
+      setAvatarPreview(previewUrl)
+
+      await uploadAvatar(file)
+
+      setAvatarSuccess('Profile photo updated successfully.')
+    } catch (error) {
+      setAvatarError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to upload your profile photo. Please try again.',
+      )
+    } finally {
+      // Release the temporary preview URL after the upload finishes.
+      URL.revokeObjectURL(previewUrl)
+      setAvatarPreview(null)
+      setIsUploadingAvatar(false)
+    }
+  }
+
+  // Remove the profile photo only after explicit user confirmation.
+  const handleRemoveAvatar = async () => {
+    if (!user?.avatarUrl || isRemovingAvatar) return
+
+    const confirmed = window.confirm(
+      'Are you sure you want to permanently remove your profile photo?',
+    )
+
+    if (!confirmed) return
+
+    setAvatarError('')
+    setAvatarSuccess('')
+
+    try {
+      setIsRemovingAvatar(true)
+      await removeAvatar()
+      setAvatarSuccess('Profile photo removed successfully.')
+    } catch (error) {
+      setAvatarError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to remove your profile photo. Please try again.',
+      )
+    } finally {
+      setIsRemovingAvatar(false)
+    }
+  }
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -293,6 +381,73 @@ function SettingsPage() {
               </button>
             )}
           </div>
+
+          {/* Profile photo upload */}
+          <div className="mb-6 flex flex-col gap-4 rounded-xl border border-[#E7E1D5] bg-[#FAF9F6] p-4 sm:flex-row sm:items-center">
+            <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#D8C7A8] bg-[#F1F5F9] text-[#193C67]">
+              {(avatarPreview || user?.avatarUrl) ? (
+                <img
+                  src={
+                    avatarPreview ||
+                    `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001'}${user?.avatarUrl || ''}`
+                  }
+                  alt="Profile"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <UserRound size={32} />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-[#193C67]">
+                Profile Photo
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                Accepted formats: JPG, PNG and WebP. Minimum: 1 KB. Maximum: 2 MB.
+              </p>
+
+              <label
+                className={`mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#193C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#244D7C] ${
+                  isUploadingAvatar ? 'pointer-events-none opacity-60' : ''
+                }`}
+              >
+                <ImagePlus size={16} />
+                {isUploadingAvatar ? 'Uploading Photo...' : 'Choose Photo'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleAvatarUpload}
+                  disabled={isUploadingAvatar}
+                  className="sr-only"
+                />
+              </label>
+
+              {user?.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={isUploadingAvatar || isRemovingAvatar}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-2"
+                >
+                  <Trash2 size={16} />
+                  {isRemovingAvatar ? 'Removing Photo...' : 'Remove Photo'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {avatarError && (
+            <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-xs leading-5 text-red-700">
+              {avatarError}
+            </p>
+          )}
+
+          {avatarSuccess && (
+            <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-xs leading-5 text-green-700">
+              {avatarSuccess}
+            </p>
+          )}
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>

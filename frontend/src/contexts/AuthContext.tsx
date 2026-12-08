@@ -54,6 +54,10 @@ interface AuthContextValue {
 
   updateProfile: (name: string) => Promise<{ user: AuthUser }>
 
+  // Upload a profile photo and synchronize the authenticated user state.
+  uploadAvatar: (file: File) => Promise<{ message: string; user: { id: number; avatarUrl: string } }>
+  removeAvatar: () => Promise<{ message: string; user: { avatarUrl: null } }>
+
   // Permanently delete the current user's account after password verification.
   deleteAccount: (currentPassword: string) => Promise<{ message: string }>
 
@@ -244,6 +248,54 @@ export function AuthProvider({ children }: AuthProviderProps) {
   )
 
   /**
+   * Upload the current user's profile photo.
+   * The backend validates the image and stores its filename.
+   */
+  const uploadAvatar = useCallback(
+    async (file: File) => {
+      if (!token) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
+
+      const response = await authApi.uploadAvatar(token, file)
+
+      // Keep the global profile state synchronized after a successful upload.
+      setUser((currentUser) =>
+        currentUser
+          ? { ...currentUser, avatarUrl: response.user.avatarUrl }
+          : currentUser,
+      )
+
+      return response
+    },
+    [token],
+  )
+
+  /**
+   * Remove the current user's profile photo.
+   * The backend clears the database reference and deletes the stored image.
+   */
+  const removeAvatar = useCallback(
+    async () => {
+      if (!token) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
+
+      const response = await authApi.removeAvatar(token)
+
+      // Synchronize the profile photo removal across the application.
+      setUser((currentUser) =>
+        currentUser
+          ? { ...currentUser, avatarUrl: null }
+          : currentUser,
+      )
+
+      return response
+    },
+    [token],
+  )
+
+  /**
    * Permanently delete the authenticated user's account.
    * The backend verifies the password and deletes all associated records.
    */
@@ -271,6 +323,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       resendOtp,
       changePassword,
       updateProfile,
+      uploadAvatar,
+      removeAvatar,
       deleteAccount,
       logout,
     }),
@@ -285,6 +339,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       resendOtp,
       changePassword,
       updateProfile,
+      uploadAvatar,
+      removeAvatar,
       deleteAccount,
       logout,
     ],
