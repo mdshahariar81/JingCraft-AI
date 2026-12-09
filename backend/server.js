@@ -1202,4 +1202,4 @@ app.use((err, _req, res, _next) => {
 })
 
 const port = process.env.PORT || 5000
-app.listen(port, () => console.log(`JingCraft API running on http://localhost:${port}`))
+app.listen(port, '0.0.0.0', () => console.log(`JingCraft API running on port ${port}`))
