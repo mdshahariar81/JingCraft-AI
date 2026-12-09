@@ -39,3 +39,19 @@ backend/uploads/
 
 # Local database backups
 backend/backups/
+
+# Local backup folders
+backups/
+**/backups/
+
+# Backup copies of source files
+*.backup
+*.backup.*
+*.before-*
+
+# Postman local workspace files
+.postman/
+postman/
+
+# Local migration and recovery backups
+backend/server.pre-postgres-auth.js

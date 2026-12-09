@@ -13,6 +13,53 @@ const ai = new GoogleGenAI({ apiKey })
 // Keep the model configurable so it can be changed without editing source code.
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 
+// Primary model is configured through GEMINI_MODEL.
+// The fallback is used only when the primary model fails.
+const FALLBACK_MODEL = 'gemini-2.5-flash'
+const RETRY_DELAYS = [700, 1400]
+
+function isTemporaryGeminiError(error) {
+  const message = String(error?.message || '').toLowerCase()
+  const status = Number(error?.status || error?.code)
+
+  return (
+    [429, 500, 502, 503, 504].includes(status) ||
+    message.includes('fetch failed') ||
+    message.includes('high demand') ||
+    message.includes('temporarily unavailable') ||
+    message.includes('"code":503') ||
+    message.includes('"code":429')
+  )
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Retry transient failures, then try the fallback model.
+// This helper is used to create the response or open a stream.
+async function generateWithFallback(request) {
+  const models = [...new Set([MODEL, FALLBACK_MODEL])]
+  let lastError
+
+  for (const model of models) {
+    for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
+      try {
+        return await request(model)
+      } catch (error) {
+        lastError = error
+
+        if (!isTemporaryGeminiError(error)) break
+
+        if (attempt < RETRY_DELAYS.length) {
+          await wait(RETRY_DELAYS[attempt])
+        }
+      }
+    }
+  }
+
+  throw lastError
+}
+
+
 // Server-side instructions define the assistant's role and response behavior.
 const SYSTEM_INSTRUCTION = `
 You are JingCraft AI, a knowledgeable assistant specializing in
@@ -74,13 +121,15 @@ export async function generateAssistantReply(messages) {
     parts: [{ text: message.content }],
   }))
 
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-    },
-  })
+  const response = await generateWithFallback((model) =>
+    ai.models.generateContent({
+      model,
+      contents,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+      },
+    })
+  )
 
   const answer = response.text?.trim()
 
@@ -106,19 +155,53 @@ export async function generateAssistantReplyStream(messages) {
     parts: [{ text: message.content }],
   }))
 
-  const stream = await ai.models.generateContentStream({
-    model: MODEL,
-    contents,
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-    },
-  })
-
-  // Keep the SDK iterator accessible so disconnect cleanup can cancel
-  // the underlying response stream instead of waiting on this wrapper.
-  const sourceIterator = stream[Symbol.asyncIterator]()
+  const models = [...new Set([MODEL, FALLBACK_MODEL])]
+  let modelIndex = 0
+  let attempt = 0
+  let sourceIterator = null
   let hasReceivedText = false
   let isClosed = false
+
+  // Open a stream, retrying temporary errors before moving to fallback.
+  async function openNextStream() {
+    while (modelIndex < models.length) {
+      try {
+        const stream = await ai.models.generateContentStream({
+          model: models[modelIndex],
+          contents,
+          config: { systemInstruction: SYSTEM_INSTRUCTION },
+        })
+
+        sourceIterator = stream[Symbol.asyncIterator]()
+        return
+      } catch (error) {
+        if (!isTemporaryGeminiError(error)) throw error
+
+        if (attempt < RETRY_DELAYS.length) {
+          await wait(RETRY_DELAYS[attempt++])
+        } else {
+          modelIndex++
+          attempt = 0
+        }
+      }
+    }
+
+    throw new Error('All Gemini streaming models are temporarily unavailable.')
+  }
+
+  // Close the previous SDK iterator before opening another stream.
+  async function closeSource() {
+    if (sourceIterator && typeof sourceIterator.return === 'function') {
+      try {
+        await sourceIterator.return()
+      } catch (error) {
+        console.error('Gemini stream cleanup failed:', error.message)
+      }
+    }
+    sourceIterator = null
+  }
+
+  await openNextStream()
 
   return {
     async next() {
@@ -127,27 +210,44 @@ export async function generateAssistantReplyStream(messages) {
       }
 
       while (true) {
-        const result = await sourceIterator.next()
+        try {
+          const result = await sourceIterator.next()
 
-        if (isClosed) {
-          return { done: true, value: undefined }
-        }
-
-        if (result.done) {
-          isClosed = true
-
-          if (!hasReceivedText) {
-            throw new Error('Gemini returned an empty streaming response.')
+          if (isClosed) {
+            return { done: true, value: undefined }
           }
 
-          return { done: true, value: undefined }
-        }
+          if (result.done) {
+            isClosed = true
+            if (!hasReceivedText) {
+              throw new Error('Gemini returned an empty streaming response.')
+            }
+            return { done: true, value: undefined }
+          }
 
-        const text = result.value.text
+          const text = result.value.text
 
-        if (typeof text === 'string' && text.length > 0) {
-          hasReceivedText = true
-          return { done: false, value: text }
+          if (typeof text === 'string' && text.length > 0) {
+            hasReceivedText = true
+            return { done: false, value: text }
+          }
+        } catch (error) {
+          // Never restart after sending text: that would duplicate the answer.
+          if (hasReceivedText || !isTemporaryGeminiError(error)) {
+            isClosed = true
+            throw error
+          }
+
+          await closeSource()
+
+          if (attempt < RETRY_DELAYS.length) {
+            await wait(RETRY_DELAYS[attempt++])
+          } else {
+            modelIndex++
+            attempt = 0
+          }
+
+          await openNextStream()
         }
       }
     },
@@ -155,10 +255,7 @@ export async function generateAssistantReplyStream(messages) {
     async return() {
       if (!isClosed) {
         isClosed = true
-
-        if (typeof sourceIterator.return === 'function') {
-          await sourceIterator.return()
-        }
+        await closeSource()
       }
 
       return { done: true, value: undefined }

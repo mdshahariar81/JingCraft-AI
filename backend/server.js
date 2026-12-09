@@ -4,7 +4,7 @@ import cors from 'cors'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import rateLimit from 'express-rate-limit'
-import { DatabaseSync } from 'node:sqlite'
+import { query, withTransaction } from './db.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import upload, {
@@ -12,7 +12,7 @@ import upload, {
   handleAvatarUploadError,
 } from './middleware/avatarUpload.js'
 import { randomBytes, createHash } from 'node:crypto'
-import { createAndSendOtp, verifyOtp } from './services/otpService.js'
+import { createAndSendOtp, verifyOtp } from './services/otpService.postgres.js'
 import { validatePassword } from './utils/passwordValidator.js'
 import {
   generateAssistantReply,
@@ -25,35 +25,8 @@ if (!process.env.JWT_SECRET) {
 }
 
 // ---------- Database ----------
-fs.mkdirSync('data', { recursive: true })
-const db = new DatabaseSync('data/jingcraft.db')
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS designs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
-  name TEXT NOT NULL,
-  motif TEXT NOT NULL,
-  vessel TEXT NOT NULL,
-  palette TEXT NOT NULL,
-  finish TEXT NOT NULL,
-  prompt TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-`)
-
-// ---------- Profile Photo Schema Migration ----------
-// Add the avatar path without changing existing user records.
-const userColumns = db.prepare('PRAGMA table_info(users)').all();
-
-if (!userColumns.some((column) => column.name === 'avatar_path')) {
-  db.exec('ALTER TABLE users ADD COLUMN avatar_path TEXT');
-}
+// PostgreSQL connection is managed by the shared pool in db.js.
+// Database schema and migrations are managed through Supabase.
 
 // ---------- App ----------
 const app = express()
@@ -99,7 +72,7 @@ const FINISHES = ['gloss', 'satin', 'matte']
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const h = req.headers.authorization || ''
   const token = h.startsWith('Bearer ') ? h.slice(7) : null
 
@@ -107,14 +80,26 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Please log in first.' })
   }
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+  // Verify the JWT separately so database errors are not mistaken for
+  // expired or invalid authentication tokens.
+  let decoded
 
-    // Reject tokens whose account no longer exists in the database.
-    // This also invalidates previously issued JWTs after account deletion.
-    const existingUser = db.prepare(
-      'SELECT id FROM users WHERE id = ?'
-    ).get(decoded.id)
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET)
+  } catch {
+    return res.status(401).json({
+      error: 'Session expired. Please log in again.',
+    })
+  }
+
+  try {
+    // Confirm that the authenticated account still exists in PostgreSQL.
+    const result = await query(
+      'SELECT id FROM users WHERE id = $1',
+      [decoded.id]
+    )
+
+    const existingUser = result.rows[0]
 
     if (!existingUser) {
       return res.status(401).json({
@@ -123,10 +108,11 @@ function requireAuth(req, res, next) {
     }
 
     req.userId = existingUser.id
-    next()
-  } catch {
-    return res.status(401).json({
-      error: 'Session expired. Please log in again.',
+    return next()
+  } catch (error) {
+    console.error('Authentication database check failed:', error.message)
+    return res.status(500).json({
+      error: 'Unable to verify your session. Please try again.',
     })
   }
 }
@@ -158,12 +144,9 @@ function handleOtpError(res, error) {
 
 // Registration: create an unverified account and send an email OTP.
 app.post('/api/auth/register', authRateLimiter, otpRateLimiter, async (req, res) => {
-
-
   const { name, email, password } = req.body || {}
 
   // Enforce strong password requirements on the backend.
-  // Never rely only on frontend validation.
   const passwordErrors = validatePassword(password)
 
   if (passwordErrors.length > 0) {
@@ -183,23 +166,30 @@ app.post('/api/auth/register', authRateLimiter, otpRateLimiter, async (req, res)
   const normalizedEmail = email.trim().toLowerCase()
 
   try {
-    if (db.prepare('SELECT id FROM users WHERE email = ?').get(normalizedEmail)) {
+    // PostgreSQL uses $1-style parameters and RETURNING for inserted IDs.
+    const existing = await query(
+      'SELECT id FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+
+    if (existing.rows.length > 0) {
       return res.status(409).json({ error: 'Email already registered.' })
     }
 
-    const info = db.prepare(`
+    const result = await query(`
       INSERT INTO users (name, email, password_hash, email_verified)
-      VALUES (?, ?, ?, 0)
-    `).run(
+      VALUES ($1, $2, $3, 0)
+      RETURNING id
+    `, [
       name.trim(),
       normalizedEmail,
-      bcrypt.hashSync(password, 10)
-    )
+      bcrypt.hashSync(password, 10),
+    ])
 
-    const userId = Number(info.lastInsertRowid)
+    const userId = result.rows[0].id
 
     try {
-      await createAndSendOtp(db, userId, normalizedEmail, 'registration')
+      await createAndSendOtp(userId, normalizedEmail, 'registration')
     } catch (error) {
       return handleOtpError(res, error)
     }
@@ -210,13 +200,17 @@ app.post('/api/auth/register', authRateLimiter, otpRateLimiter, async (req, res)
       email: normalizedEmail,
     })
   } catch (error) {
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'Email already registered.' })
+    }
+
     console.error('Registration failed:', error)
     return res.status(500).json({ error: 'Registration failed.' })
   }
 })
 
 // Verify registration OTP and activate the account.
-app.post('/api/auth/verify-registration', otpRateLimiter, (req, res) => {
+app.post('/api/auth/verify-registration', otpRateLimiter, async (req, res) => {
   const { email, code } = req.body || {}
 
   if (typeof email !== 'string' || typeof code !== 'string') {
@@ -224,25 +218,28 @@ app.post('/api/auth/verify-registration', otpRateLimiter, (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase()
-  const user = db.prepare('SELECT id, name, email, email_verified FROM users WHERE email = ?')
-    .get(normalizedEmail)
-
-  if (!user) {
-    return res.status(400).json({ error: 'Invalid verification request.' })
-  }
-  if (user.email_verified) {
-    return res.status(409).json({ error: 'Email is already verified. Please log in.' })
-  }
 
   try {
-    verifyOtp(db, user.id, 'registration', code)
+    const result = await query(
+      'SELECT id, name, email, email_verified FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
 
-    const verifiedAt = new Date().toISOString()
-    db.prepare(`
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid verification request.' })
+    }
+    if (user.email_verified) {
+      return res.status(409).json({ error: 'Email is already verified. Please log in.' })
+    }
+
+    await verifyOtp(user.id, 'registration', code)
+
+    await query(`
       UPDATE users
-      SET email_verified = 1, email_verified_at = ?
-      WHERE id = ?
-    `).run(verifiedAt, user.id)
+      SET email_verified = 1, email_verified_at = NOW()
+      WHERE id = $1
+    `, [user.id])
 
     return res.json({
       message: 'Email verified successfully.',
@@ -250,7 +247,13 @@ app.post('/api/auth/verify-registration', otpRateLimiter, (req, res) => {
       user: { id: user.id, name: user.name, email: user.email },
     })
   } catch (error) {
-    return res.status(400).json({ error: error.message })
+    if (error.code === 'OTP_COOLDOWN') return handleOtpError(res, error)
+    if (error.message?.includes('OTP')) {
+      return res.status(400).json({ error: error.message })
+    }
+
+    console.error('Registration verification failed:', error.message)
+    return res.status(500).json({ error: 'Unable to verify email. Please try again.' })
   }
 })
 
@@ -263,21 +266,26 @@ app.post('/api/auth/login', authRateLimiter, otpRateLimiter, async (req, res) =>
   }
 
   const normalizedEmail = email.trim().toLowerCase()
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail)
-
-  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Incorrect email or password.' })
-  }
-
-  if (!user.email_verified) {
-    return res.status(403).json({
-      error: 'Please verify your email before logging in.',
-      verificationRequired: true,
-    })
-  }
 
   try {
-    await createAndSendOtp(db, user.id, user.email, 'login')
+    const result = await query(
+      'SELECT * FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
+
+    if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Incorrect email or password.' })
+    }
+
+    if (!user.email_verified) {
+      return res.status(403).json({
+        error: 'Please verify your email before logging in.',
+        verificationRequired: true,
+      })
+    }
+
+    await createAndSendOtp(user.id, user.email, 'login')
 
     return res.status(202).json({
       message: 'Login verification code sent to your email.',
@@ -285,12 +293,14 @@ app.post('/api/auth/login', authRateLimiter, otpRateLimiter, async (req, res) =>
       email: user.email,
     })
   } catch (error) {
-    return handleOtpError(res, error)
+    if (error.code === 'OTP_COOLDOWN') return handleOtpError(res, error)
+    console.error('Login failed:', error.message)
+    return res.status(500).json({ error: 'Login failed. Please try again.' })
   }
 })
 
 // Verify login OTP and issue the JWT only after successful verification.
-app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
+app.post('/api/auth/verify-login', otpRateLimiter, async (req, res) => {
   const { email, code } = req.body || {}
 
   if (typeof email !== 'string' || typeof code !== 'string') {
@@ -298,16 +308,19 @@ app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase()
-  const user = db.prepare(
-    'SELECT id, name, email, email_verified, avatar_path FROM users WHERE email = ?'
-  ).get(normalizedEmail)
-
-  if (!user || !user.email_verified) {
-    return res.status(401).json({ error: 'Invalid verification request.' })
-  }
 
   try {
-    verifyOtp(db, user.id, 'login', code)
+    const result = await query(
+      'SELECT id, name, email, email_verified, avatar_path FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
+
+    if (!user || !user.email_verified) {
+      return res.status(401).json({ error: 'Invalid verification request.' })
+    }
+
+    await verifyOtp(user.id, 'login', code)
 
     return res.json({
       message: 'Login successful.',
@@ -322,7 +335,12 @@ app.post('/api/auth/verify-login', otpRateLimiter, (req, res) => {
       },
     })
   } catch (error) {
-    return res.status(400).json({ error: error.message })
+    if (error.message?.includes('OTP')) {
+      return res.status(400).json({ error: error.message })
+    }
+
+    console.error('Login verification failed:', error.message)
+    return res.status(500).json({ error: 'Unable to verify login. Please try again.' })
   }
 })
 
@@ -336,27 +354,32 @@ app.post('/api/auth/resend-otp', authRateLimiter, otpRateLimiter, async (req, re
   }
 
   const normalizedEmail = email.trim().toLowerCase()
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail)
-
-  if (!user) {
-    return res.status(400).json({ error: 'Unable to process verification request.' })
-  }
-
-  if (purpose === 'registration' && user.email_verified) {
-    return res.status(409).json({ error: 'Email is already verified. Please log in.' })
-  }
-
-  if (purpose === 'login') {
-    if (typeof password !== 'string' || !bcrypt.compareSync(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Incorrect email or password.' })
-    }
-    if (!user.email_verified) {
-      return res.status(403).json({ error: 'Please verify your email first.' })
-    }
-  }
 
   try {
-    await createAndSendOtp(db, user.id, user.email, purpose)
+    const result = await query(
+      'SELECT * FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
+
+    if (!user) {
+      return res.status(400).json({ error: 'Unable to process verification request.' })
+    }
+
+    if (purpose === 'registration' && user.email_verified) {
+      return res.status(409).json({ error: 'Email is already verified. Please log in.' })
+    }
+
+    if (purpose === 'login') {
+      if (typeof password !== 'string' || !bcrypt.compareSync(password, user.password_hash)) {
+        return res.status(401).json({ error: 'Incorrect email or password.' })
+      }
+      if (!user.email_verified) {
+        return res.status(403).json({ error: 'Please verify your email first.' })
+      }
+    }
+
+    await createAndSendOtp(user.id, user.email, purpose)
 
     return res.json({
       message: 'A new verification code has been sent if the request is eligible.',
@@ -387,17 +410,19 @@ app.post('/api/auth/forgot-password', authRateLimiter, otpRateLimiter, async (re
     retryAfterSeconds: 60,
   }
 
-  const user = db.prepare(
-    'SELECT id, email, email_verified FROM users WHERE email = ?'
-  ).get(normalizedEmail)
-
-  // Do not disclose whether the account exists or is verified.
-  if (!user || !user.email_verified) {
-    return res.status(202).json(genericResponse)
-  }
-
   try {
-    await createAndSendOtp(db, user.id, user.email, 'password_reset')
+    const result = await query(
+      'SELECT id, email, email_verified FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
+
+    // Do not disclose whether the account exists or is verified.
+    if (!user || !user.email_verified) {
+      return res.status(202).json(genericResponse)
+    }
+
+    await createAndSendOtp(user.id, user.email, 'password_reset')
     return res.status(202).json(genericResponse)
   } catch (error) {
     return handleOtpError(res, error)
@@ -406,7 +431,7 @@ app.post('/api/auth/forgot-password', authRateLimiter, otpRateLimiter, async (re
 
 // ---------- Password Reset: Verify Email OTP ----------
 // A successful OTP verification creates a short-lived, single-use reset token.
-app.post('/api/auth/verify-password-reset', otpRateLimiter, (req, res) => {
+app.post('/api/auth/verify-password-reset', otpRateLimiter, async (req, res) => {
   const { email, code } = req.body || {}
 
   if (typeof email !== 'string' || typeof code !== 'string') {
@@ -415,32 +440,35 @@ app.post('/api/auth/verify-password-reset', otpRateLimiter, (req, res) => {
 
   const normalizedEmail = email.trim().toLowerCase()
 
-  const user = db.prepare(
-    'SELECT id, email, email_verified FROM users WHERE email = ?'
-  ).get(normalizedEmail)
-
-  if (!user || !user.email_verified) {
-    return res.status(400).json({ error: 'Invalid password reset request.' })
-  }
-
   try {
-    verifyOtp(db, user.id, 'password_reset', code)
+    const result = await query(
+      'SELECT id, email, email_verified FROM users WHERE email = $1',
+      [normalizedEmail]
+    )
+    const user = result.rows[0]
+
+    if (!user || !user.email_verified) {
+      return res.status(400).json({ error: 'Invalid password reset request.' })
+    }
+
+    await verifyOtp(user.id, 'password_reset', code)
 
     const resetToken = randomBytes(32).toString('hex')
     const tokenHash = createHash('sha256').update(resetToken).digest('hex')
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
 
-    // Invalidate older unused reset tokens for this user.
-    db.prepare(`
-      UPDATE password_reset_tokens
-      SET used_at = ?
-      WHERE user_id = ? AND used_at IS NULL
-    `).run(new Date().toISOString(), user.id)
+    // Invalidate older reset tokens and create the new token atomically.
+    await withTransaction(async (client) => {
+      await client.query(`
+        UPDATE password_reset_tokens
+        SET used_at = NOW()
+        WHERE user_id = $1 AND used_at IS NULL
+      `, [user.id])
 
-    db.prepare(`
-      INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
-      VALUES (?, ?, ?)
-    `).run(user.id, tokenHash, expiresAt)
+      await client.query(`
+        INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+        VALUES ($1, $2, NOW() + INTERVAL '10 minutes')
+      `, [user.id, tokenHash])
+    })
 
     return res.json({
       message: 'Email verified. You can now reset your password.',
@@ -454,14 +482,13 @@ app.post('/api/auth/verify-password-reset', otpRateLimiter, (req, res) => {
 
 // ---------- Password Reset: Set New Password ----------
 // Only a valid, unexpired, single-use reset token can authorize this action.
-app.post('/api/auth/reset-password', authRateLimiter, (req, res) => {
+app.post('/api/auth/reset-password', authRateLimiter, async (req, res) => {
   const { resetToken, newPassword } = req.body || {}
 
   if (typeof resetToken !== 'string' || !/^[a-f0-9]{64}$/i.test(resetToken)) {
     return res.status(400).json({ error: 'A valid password reset token is required.' })
   }
 
-  // Enforce the same strong password rules used during registration.
   const passwordErrors = validatePassword(newPassword)
 
   if (passwordErrors.length > 0) {
@@ -472,52 +499,48 @@ app.post('/api/auth/reset-password', authRateLimiter, (req, res) => {
   }
 
   const tokenHash = createHash('sha256').update(resetToken).digest('hex')
-  const now = new Date().toISOString()
+  const newPasswordHash = bcrypt.hashSync(newPassword, 10)
 
-  // Verify token ownership, expiry, and single-use status.
-  const tokenRecord = db.prepare(`
-    SELECT id, user_id
-    FROM password_reset_tokens
-    WHERE token_hash = ?
-      AND expires_at > ?
-      AND used_at IS NULL
-  `).get(tokenHash, now)
-
-  if (!tokenRecord) {
-    return res.status(400).json({
-      error: 'Password reset token is invalid or expired. Request a new code.',
-    })
-  }
-
-  // Update the password and consume all outstanding reset tokens atomically.
-  // Update the password and consume reset tokens atomically.
   try {
-    db.exec('BEGIN IMMEDIATE')
+    // Lock the token row so concurrent requests cannot reuse the same token.
+    const tokenRecord = await withTransaction(async (client) => {
+      const tokenResult = await client.query(`
+        SELECT id, user_id
+        FROM password_reset_tokens
+        WHERE token_hash = $1
+          AND expires_at > NOW()
+          AND used_at IS NULL
+        FOR UPDATE
+      `, [tokenHash])
 
-    db.prepare(`
-      UPDATE users
-      SET password_hash = ?
-      WHERE id = ?
-    `).run(bcrypt.hashSync(newPassword, 10), tokenRecord.user_id)
+      const record = tokenResult.rows[0]
+      if (!record) return null
 
-    db.prepare(`
-      UPDATE password_reset_tokens
-      SET used_at = ?
-      WHERE user_id = ? AND used_at IS NULL
-    `).run(now, tokenRecord.user_id)
+      await client.query(`
+        UPDATE users
+        SET password_hash = $1
+        WHERE id = $2
+      `, [newPasswordHash, record.user_id])
 
-    db.exec('COMMIT')
+      await client.query(`
+        UPDATE password_reset_tokens
+        SET used_at = NOW()
+        WHERE user_id = $1 AND used_at IS NULL
+      `, [record.user_id])
+
+      return record
+    })
+
+    if (!tokenRecord) {
+      return res.status(400).json({
+        error: 'Password reset token is invalid or expired. Request a new code.',
+      })
+    }
 
     return res.json({
       message: 'Password has been reset successfully. Please log in with your new password.',
     })
   } catch (error) {
-    try {
-      db.exec('ROLLBACK')
-    } catch (rollbackError) {
-      console.error('Password reset rollback failed:', rollbackError.message)
-    }
-
     console.error('Password reset failed:', error.message)
     return res.status(500).json({ error: 'Unable to reset password. Please try again.' })
   }
@@ -525,16 +548,14 @@ app.post('/api/auth/reset-password', authRateLimiter, (req, res) => {
 
 
 // ---------- Change Password ----------
-// Requires an authenticated user and verifies the current password
-// before updating the stored password hash.
-app.post('/api/auth/change-password', requireAuth, authRateLimiter, (req, res) => {
+// Requires authentication and verifies the current password before updating it.
+app.post('/api/auth/change-password', requireAuth, authRateLimiter, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {}
 
   if (typeof currentPassword !== 'string' || !currentPassword) {
     return res.status(400).json({ error: 'Current password is required.' })
   }
 
-  // Apply the centralized password rules used by registration and password reset.
   const passwordErrors = validatePassword(newPassword)
 
   if (passwordErrors.length > 0) {
@@ -544,61 +565,60 @@ app.post('/api/auth/change-password', requireAuth, authRateLimiter, (req, res) =
     })
   }
 
-  const user = db.prepare(
-    'SELECT id, password_hash FROM users WHERE id = ?'
-  ).get(req.userId)
-
-  if (!user) {
-    return res.status(404).json({ error: 'User not found.' })
-  }
-
-  // Never allow the current password to be reused as the new password.
-  if (bcrypt.compareSync(newPassword, user.password_hash)) {
-    return res.status(400).json({
-      error: 'New password must be different from your current password.',
-    })
-  }
-
-  // Verify the current password before making any database changes.
-  if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
-    return res.status(401).json({ error: 'Current password is incorrect.' })
-  }
-
-  const newPasswordHash = bcrypt.hashSync(newPassword, 10)
-
   try {
-    db.exec('BEGIN IMMEDIATE')
+    const result = await withTransaction(async (client) => {
+      // Lock the user's row to prevent concurrent password updates.
+      const userResult = await client.query(
+        'SELECT id, password_hash FROM users WHERE id = $1 FOR UPDATE',
+        [req.userId]
+      )
 
-    const updateResult = db.prepare(`
-      UPDATE users
-      SET password_hash = ?
-      WHERE id = ?
-    `).run(newPasswordHash, req.userId)
+      const user = userResult.rows[0]
 
-    if (Number(updateResult.changes) !== 1) {
-      throw new Error('Expected exactly one user password update.')
+      if (!user) return { status: 'not_found' }
+
+      if (bcrypt.compareSync(newPassword, user.password_hash)) {
+        return { status: 'same_password' }
+      }
+
+      if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
+        return { status: 'incorrect_current_password' }
+      }
+
+      const newPasswordHash = bcrypt.hashSync(newPassword, 10)
+
+      const updateResult = await client.query(`
+        UPDATE users
+        SET password_hash = $1
+        WHERE id = $2
+        RETURNING id
+      `, [newPasswordHash, req.userId])
+
+      if (updateResult.rowCount !== 1) {
+        throw new Error('Expected exactly one user password update.')
+      }
+
+      return { status: 'success' }
+    })
+
+    if (result.status === 'not_found') {
+      return res.status(404).json({ error: 'User not found.' })
     }
 
-    const updatedUser = db.prepare(
-      'SELECT password_hash FROM users WHERE id = ?'
-    ).get(req.userId)
-
-    if (!updatedUser || !bcrypt.compareSync(newPassword, updatedUser.password_hash)) {
-      throw new Error('Password update verification failed.')
+    if (result.status === 'same_password') {
+      return res.status(400).json({
+        error: 'New password must be different from your current password.',
+      })
     }
 
-    db.exec('COMMIT')
+    if (result.status === 'incorrect_current_password') {
+      return res.status(401).json({ error: 'Current password is incorrect.' })
+    }
 
     return res.json({
       message: 'Password changed successfully. Please log in again.',
     })
   } catch (error) {
-    try {
-      db.exec('ROLLBACK')
-    } catch (rollbackError) {
-      console.error('Change password rollback failed:', rollbackError.message)
-    }
-
     console.error('Change password failed:', error.message)
     return res.status(500).json({
       error: 'Unable to change password. Please try again.',
@@ -606,35 +626,43 @@ app.post('/api/auth/change-password', requireAuth, authRateLimiter, (req, res) =
   }
 })
 
+
 // ---------- Current User ----------
-app.get('/api/auth/me', requireAuth, (req, res) => {
-  const user = db.prepare(
-    'SELECT id, name, email, avatar_path FROM users WHERE id = ?'
-  ).get(req.userId)
+// Returns the authenticated user's public profile.
+app.get('/api/auth/me', requireAuth, async (req, res) => {
+  try {
+    const result = await query(
+      'SELECT id, name, email, avatar_path FROM users WHERE id = $1',
+      [req.userId]
+    )
+    const user = result.rows[0]
 
-  if (!user) {
-    return res.status(404).json({ error: 'User not found.' })
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' })
+    }
+
+    return res.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatar_path
+          ? `/uploads/avatars/${user.avatar_path}`
+          : null,
+      },
+    })
+  } catch (error) {
+    console.error('Current user lookup failed:', error.message)
+    return res.status(500).json({ error: 'Unable to load your profile. Please try again.' })
   }
-
-  res.json({
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      avatarUrl: user.avatar_path
-        ? `/uploads/avatars/${user.avatar_path}`
-        : null,
-    },
-  })
 })
 
 // ---------- Update Current User Profile ----------
 // Only the authenticated user can update their own display name.
 // Email and password changes are intentionally excluded from this endpoint.
-app.put('/api/auth/profile', requireAuth, (req, res) => {
+app.put('/api/auth/profile', requireAuth, async (req, res) => {
   const { name } = req.body || {}
 
-  // Validate the supplied name before writing to the database.
   if (typeof name !== 'string') {
     return res.status(400).json({ error: 'Name is required.' })
   }
@@ -648,23 +676,19 @@ app.put('/api/auth/profile', requireAuth, (req, res) => {
   }
 
   try {
-    // Always use the authenticated user ID from the verified JWT.
-    const existingUser = db.prepare(
-      'SELECT id FROM users WHERE id = ?'
-    ).get(req.userId)
+    // Use the authenticated user ID from the verified JWT.
+    const result = await query(`
+      UPDATE users
+      SET name = $1
+      WHERE id = $2
+      RETURNING id, name, email
+    `, [normalizedName, req.userId])
 
-    if (!existingUser) {
+    const updatedUser = result.rows[0]
+
+    if (!updatedUser) {
       return res.status(404).json({ error: 'User not found.' })
     }
-
-    db.prepare(
-      'UPDATE users SET name = ? WHERE id = ?'
-    ).run(normalizedName, req.userId)
-
-    // Return the updated public profile without exposing password_hash.
-    const updatedUser = db.prepare(
-      'SELECT id, name, email FROM users WHERE id = ?'
-    ).get(req.userId)
 
     return res.json({
       user: {
@@ -681,9 +705,10 @@ app.put('/api/auth/profile', requireAuth, (req, res) => {
   }
 })
 
+
 // ---------- Delete Current User Account ----------
 // Requires the current password before permanently deleting account data.
-app.delete('/api/auth/account', requireAuth, authRateLimiter, (req, res) => {
+app.delete('/api/auth/account', requireAuth, authRateLimiter, async (req, res) => {
   const { currentPassword } = req.body || {}
 
   if (typeof currentPassword !== 'string' || !currentPassword) {
@@ -692,91 +717,148 @@ app.delete('/api/auth/account', requireAuth, authRateLimiter, (req, res) => {
     })
   }
 
-  const user = db.prepare(
-    'SELECT id, password_hash FROM users WHERE id = ?'
-  ).get(req.userId)
-
-  if (!user) {
-    return res.status(401).json({
-      error: 'This account no longer exists. Please log in again.',
-    })
-  }
-
-  // Verify account ownership before performing any destructive operation.
-  if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
-    return res.status(401).json({
-      error: 'Current password is incorrect.',
-    })
-  }
-
   try {
-    // Keep all deletion operations atomic. Any failure triggers a rollback.
-    db.exec('BEGIN IMMEDIATE')
+    const result = await withTransaction(async (client) => {
+      // Lock the account row while verifying the password and deleting the account.
+      const userResult = await client.query(
+        'SELECT id, password_hash FROM users WHERE id = $1 FOR UPDATE',
+        [req.userId]
+      )
 
-    // Explicitly remove related records rather than relying on foreign keys.
-    db.prepare('DELETE FROM designs WHERE user_id = ?').run(req.userId)
-    db.prepare('DELETE FROM email_otps WHERE user_id = ?').run(req.userId)
-    db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').run(req.userId)
+      const user = userResult.rows[0]
 
-    // Delete only the authenticated user's account.
-    const result = db.prepare(
-      'DELETE FROM users WHERE id = ?'
-    ).run(req.userId)
+      if (!user) return { status: 'not_found' }
 
-    if (Number(result.changes) !== 1) {
-      throw new Error('Account deletion did not affect exactly one user.')
+      if (!bcrypt.compareSync(currentPassword, user.password_hash)) {
+        return { status: 'incorrect_password' }
+      }
+
+      // Related records are removed through the configured ON DELETE CASCADE constraints.
+      const deleteResult = await client.query(
+        'DELETE FROM users WHERE id = $1 RETURNING id',
+        [req.userId]
+      )
+
+      if (deleteResult.rowCount !== 1) {
+        throw new Error('Account deletion did not affect exactly one user.')
+      }
+
+      return { status: 'success' }
+    })
+
+    if (result.status === 'not_found') {
+      return res.status(401).json({
+        error: 'This account no longer exists. Please log in again.',
+      })
     }
 
-    db.exec('COMMIT')
+    if (result.status === 'incorrect_password') {
+      return res.status(401).json({
+        error: 'Current password is incorrect.',
+      })
+    }
 
     return res.json({
       message: 'Your account and associated data have been permanently deleted.',
     })
   } catch (error) {
-    try {
-      db.exec('ROLLBACK')
-    } catch (rollbackError) {
-      console.error('Account deletion rollback failed:', rollbackError.message)
-    }
-
     console.error('Account deletion failed:', error.message)
-
     return res.status(500).json({
       error: 'Unable to delete your account. Please try again.',
     })
   }
 })
 
+
 // ---------- Designs ----------
 const toDesign = (r) => ({
-  id: String(r.id), name: r.name, motif: r.motif, vessel: r.vessel,
-  palette: r.palette, finish: r.finish, prompt: r.prompt, createdAt: r.created_at,
+  id: String(r.id),
+  name: r.name,
+  motif: r.motif,
+  vessel: r.vessel,
+  palette: r.palette,
+  finish: r.finish,
+  prompt: r.prompt,
+  createdAt: r.created_at,
 })
 
-app.get('/api/designs', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM designs WHERE user_id = ? ORDER BY id DESC').all(req.userId)
-  res.json({ designs: rows.map(toDesign) })
+// Retrieve designs belonging only to the authenticated user.
+app.get('/api/designs', requireAuth, async (req, res) => {
+  try {
+    const result = await query(
+      'SELECT * FROM designs WHERE user_id = $1 ORDER BY id DESC',
+      [req.userId]
+    )
+
+    return res.json({ designs: result.rows.map(toDesign) })
+  } catch (error) {
+    console.error('Design retrieval failed:', error.message)
+    return res.status(500).json({ error: 'Unable to load designs. Please try again.' })
+  }
 })
 
-app.post('/api/designs', requireAuth, (req, res) => {
+// Save a new design for the authenticated user.
+app.post('/api/designs', requireAuth, async (req, res) => {
   const { name, motif, vessel = 'vase', palette, finish, prompt = '' } = req.body || {}
+
   if (!MOTIFS.includes(motif)) return res.status(400).json({ error: 'Invalid motif.' })
   if (!VESSELS.includes(vessel)) return res.status(400).json({ error: 'Invalid vessel.' })
   if (!PALETTES.includes(palette)) return res.status(400).json({ error: 'Invalid palette.' })
   if (!FINISHES.includes(finish)) return res.status(400).json({ error: 'Invalid finish.' })
-  if (typeof prompt !== 'string' || prompt.length > 120) return res.status(400).json({ error: 'Prompt max 120 characters.' })
+  if (typeof prompt !== 'string' || prompt.length > 120) {
+    return res.status(400).json({ error: 'Prompt max 120 characters.' })
+  }
 
-  const n = typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : 'Untitled Design'
-  const info = db.prepare('INSERT INTO designs (user_id, name, motif, vessel, palette, finish, prompt) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(req.userId, n, motif, vessel, palette, finish, prompt.trim())
-  const row = db.prepare('SELECT * FROM designs WHERE id = ?').get(Number(info.lastInsertRowid))
-  res.status(201).json({ design: toDesign(row) })
+  const normalizedName =
+    typeof name === 'string' && name.trim()
+      ? name.trim().slice(0, 80)
+      : 'Untitled Design'
+
+  try {
+    const result = await query(`
+      INSERT INTO designs (user_id, name, motif, vessel, palette, finish, prompt)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
+    `, [
+      req.userId,
+      normalizedName,
+      motif,
+      vessel,
+      palette,
+      finish,
+      prompt.trim(),
+    ])
+
+    return res.status(201).json({ design: toDesign(result.rows[0]) })
+  } catch (error) {
+    console.error('Design creation failed:', error.message)
+    return res.status(500).json({ error: 'Unable to save design. Please try again.' })
+  }
 })
 
-app.delete('/api/designs/:id', requireAuth, (req, res) => {
-  const info = db.prepare('DELETE FROM designs WHERE id = ? AND user_id = ?').run(Number(req.params.id), req.userId)
-  if (info.changes === 0) return res.status(404).json({ error: 'Design not found.' })
-  res.json({ ok: true })
+// Delete a design only when it belongs to the authenticated user.
+app.delete('/api/designs/:id', requireAuth, async (req, res) => {
+  const designId = req.params.id
+
+  if (!/^\d+$/.test(designId)) {
+    return res.status(404).json({ error: 'Design not found.' })
+  }
+
+  try {
+    const result = await query(
+      'DELETE FROM designs WHERE id = $1 AND user_id = $2 RETURNING id',
+      [designId, req.userId]
+    )
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Design not found.' })
+    }
+
+    return res.json({ ok: true })
+  } catch (error) {
+    console.error('Design deletion failed:', error.message)
+    return res.status(500).json({ error: 'Unable to delete design. Please try again.' })
+  }
 })
 
 
@@ -819,7 +901,7 @@ app.post('/api/ai/chat/stream', requireAuth, aiRateLimiter, async (req, res) => 
     })
   }
 
-  // Set SSE headers so the frontend can receive incremental text chunks.
+  // Preserve the existing Server-Sent Events response format.
   res.status(200)
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
   res.setHeader('Cache-Control', 'no-cache, no-transform')
@@ -828,18 +910,11 @@ app.post('/api/ai/chat/stream', requireAuth, aiRateLimiter, async (req, res) => 
   res.flushHeaders()
 
   let clientDisconnected = false
-  let streamIterator = null
 
-  // Request iterator cleanup when the browser disconnects.
+  // Stop sending chunks when the frontend disconnects.
   res.on('close', () => {
     if (!res.writableEnded) {
       clientDisconnected = true
-
-      if (streamIterator) {
-        void streamIterator.return().catch((error) => {
-          console.error('Gemini stream cleanup failed:', error.message)
-        })
-      }
     }
   })
 
@@ -849,15 +924,23 @@ app.post('/api/ai/chat/stream', requireAuth, aiRateLimiter, async (req, res) => 
       { role: 'user', content: message.trim() },
     ]
 
-    streamIterator = await generateAssistantReplyStream(messages)
+    // Generate the complete reply before sending anything.
+    const reply = await generateAssistantReply(messages)
 
-    while (!clientDisconnected && !res.destroyed) {
-      const { value: chunk, done } = await streamIterator.next()
+    if (clientDisconnected || res.destroyed) return
 
-      if (done) break
-      if (clientDisconnected || res.destroyed) break
+    // Split the completed reply safely without breaking Unicode characters.
+    const characters = Array.from(String(reply || ''))
+    const chunkSize = 48
 
+    for (let i = 0; i < characters.length; i += chunkSize) {
+      if (clientDisconnected || res.destroyed) return
+
+      const chunk = characters.slice(i, i + chunkSize).join('')
       res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`)
+
+      // Small delay allows the frontend to display incremental updates.
+      await new Promise((resolve) => setTimeout(resolve, 15))
     }
 
     if (!clientDisconnected && !res.destroyed) {
@@ -872,12 +955,6 @@ app.post('/api/ai/chat/stream', requireAuth, aiRateLimiter, async (req, res) => 
         error: 'The AI assistant is temporarily unavailable. Please try again.',
       })}\n\n`)
       res.end()
-    }
-  } finally {
-    if (streamIterator) {
-      await streamIterator.return().catch((error) => {
-        console.error('Gemini stream cleanup failed:', error.message)
-      })
     }
   }
 })
@@ -986,26 +1063,33 @@ app.post(
   requireAuth,
   processAvatarUpload,
   validateAvatarSignature,
-  (req, res) => {
+  async (req, res) => {
     let newAvatarPath = null
 
     try {
-      const existingUser = db.prepare(
-        'SELECT id, avatar_path FROM users WHERE id = ?'
-      ).get(req.userId)
+      const existingResult = await query(
+        'SELECT id, avatar_path FROM users WHERE id = $1',
+        [req.userId]
+      )
+      const existingUser = existingResult.rows[0]
 
       if (!existingUser) {
-        fs.unlinkSync(req.file.path)
+        if (req.file?.path) fs.unlinkSync(req.file.path)
         return res.status(404).json({ error: 'User not found.' })
       }
 
       newAvatarPath = req.file.path
       const newFilename = req.file.filename
 
-      // Save the new avatar before removing the previous image.
-      db.prepare(
-        'UPDATE users SET avatar_path = ? WHERE id = ?'
-      ).run(newFilename, req.userId)
+      // Save the new avatar reference before removing the previous image.
+      const updateResult = await query(
+        'UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING id',
+        [newFilename, req.userId]
+      )
+
+      if (updateResult.rowCount !== 1) {
+        throw new Error('Avatar database update did not affect exactly one user.')
+      }
 
       // Delete only the previous avatar inside the dedicated avatar directory.
       const oldFilename = existingUser.avatar_path
@@ -1053,11 +1137,13 @@ app.post(
 )
 
 // ---------- Remove Current User Avatar ----------
-app.delete('/api/auth/avatar', requireAuth, (req, res) => {
+app.delete('/api/auth/avatar', requireAuth, async (req, res) => {
   try {
-    const user = db.prepare(
-      'SELECT avatar_path FROM users WHERE id = ?'
-    ).get(req.userId)
+    const result = await query(
+      'SELECT avatar_path FROM users WHERE id = $1',
+      [req.userId]
+    )
+    const user = result.rows[0]
 
     if (!user) {
       return res.status(404).json({ error: 'User not found.' })
@@ -1073,9 +1159,10 @@ app.delete('/api/auth/avatar', requireAuth, (req, res) => {
     const filename = user.avatar_path
 
     // Clear the database reference for the authenticated user.
-    db.prepare(
-      'UPDATE users SET avatar_path = NULL WHERE id = ?'
-    ).run(req.userId)
+    await query(
+      'UPDATE users SET avatar_path = NULL WHERE id = $1',
+      [req.userId]
+    )
 
     // Delete only a valid image filename inside the avatar directory.
     if (
