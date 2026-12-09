@@ -1,5 +1,4 @@
 import { randomInt, createHmac, timingSafeEqual } from 'node:crypto'
-import { Resend } from 'resend'
 import { query, withTransaction } from '../db.js'
 
 // ---------- OTP Security Configuration ----------
@@ -33,14 +32,12 @@ function secureCompare(a, b) {
 
 // ---------- Resend Email Service ----------
 export async function sendOtpEmail(email, code, purpose) {
-  const apiKey = process.env.RESEND_API_KEY
+  const apiKey = process.env.BREVO_API_KEY
   const from = process.env.EMAIL_FROM
 
   if (!apiKey || !from) {
-    throw new Error('Resend configuration is incomplete.')
+    throw new Error('Brevo configuration is incomplete.')
   }
-
-  const resend = new Resend(apiKey)
 
   const subject = purpose === 'registration'
     ? 'Verify your JingCraft AI account'
@@ -67,19 +64,34 @@ export async function sendOtpEmail(email, code, purpose) {
     </div>
   `
 
-  const { data, error } = await resend.emails.send({
-    from,
-    to: [email],
-    subject,
-    html,
-    text: `${heading}. Your verification code is ${code}. It expires in 5 minutes.`,
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: {
+        name: 'JingCraft AI',
+        email: from,
+      },
+      to: [{ email }],
+      subject,
+      htmlContent: html,
+      textContent: `${heading}. Your verification code is ${code}. It expires in 5 minutes.`,
+    }),
   })
 
-  if (error) {
-    throw new Error(`Email delivery failed: ${error.message}`)
+  const result = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(
+      `Brevo email delivery failed: ${result.message || response.statusText}`
+    )
   }
 
-  return data
+  return result
 }
 
 // ---------- Create and Send OTP ----------
