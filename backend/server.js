@@ -3,7 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import rateLimit from 'express-rate-limit'
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
 import { query, withTransaction } from './db.js'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -30,6 +30,8 @@ if (!process.env.JWT_SECRET) {
 
 // ---------- App ----------
 const app = express()
+// Render runs behind a trusted reverse proxy.
+app.set('trust proxy', 1)
 app.use(cors({ origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',') }))
 app.use(express.json({ limit: '100kb' }))
 
@@ -46,24 +48,31 @@ app.use(
 
 
 // ---------- Authentication Rate Limits ----------
+// Protect the API by IP without penalizing users sharing a campus network.
 const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 100,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { error: 'Too many authentication requests. Please try again later.' },
+  message: { error: 'Too many authentication requests from this network. Please try again later.' },
 })
 
-// Use a higher request limit only in local development.
-// Production retains the stricter OTP rate limit.
+// Apply OTP limits per normalized email address.
+// Invalid or missing email values fall back to the visitor's IP.
 const otpRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: process.env.NODE_ENV === 'production' ? 8 : 30,
+  limit: 8,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { error: 'Too many verification requests. Please try again later.' },
-})
+  keyGenerator: (req) => {
+    const email = typeof req.body?.email === 'string'
+      ? req.body.email.trim().toLowerCase()
+      : ''
 
+    return email ? `email:${email}` : `ip:${ipKeyGenerator(req.ip)}`
+  },
+  message: { error: 'Too many verification requests for this email. Please try again later.' },
+})
 
 const MOTIFS = ['dragon', 'floral', 'cloud', 'lotus', 'bamboo', 'peony']
 const VESSELS = ['vase', 'teacup', 'plate', 'noodleBowl']
